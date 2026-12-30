@@ -4,6 +4,7 @@ import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { NativeBiometric } from '@capgo/capacitor-native-biometric';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 
 const WEB_CLIENT_ID = '760450168678-pbco0nqc07d9q19ivp1kvqk2n3vcjno4.apps.googleusercontent.com';
@@ -81,10 +82,20 @@ async function shareFile(name, base64) {
   try { await Share.share({ title: name, files: [uri] }); } catch (e) { if (!/cancel/i.test(e.message)) throw e; }
 }
 
+// প্রতিদিন রাত ৯টায় হিসাব লেখার কথা মনে করিয়ে দেওয়া
+async function setNight(on) {
+  if (!Capacitor.isPluginAvailable('LocalNotifications')) throw new Error('নতুন APK ইনস্টল করতে হবে');
+  await LocalNotifications.cancel({ notifications: [{ id: 1 }] });
+  if (!on) return;
+  const p = await LocalNotifications.requestPermissions();
+  if (p.display !== 'granted') throw new Error('ফোনের সেটিংস থেকে নোটিফিকেশন অনুমতি দিন');
+  await LocalNotifications.schedule({ notifications: [{ id: 1, title: 'হিসাব খাতা', body: 'আজকের হিসাব লিখেছেন?', schedule: { on: { hour: 21, minute: 0 }, allowWhileIdle: true } }] });
+}
+
 if (Capacitor.isNativePlatform()) {
   CapacitorUpdater.notifyAppReady();
   window.Native = {
-    signIn, silentToken, checkUpdate, applyUpdate, shareFile, hasFinger, checkFinger, upload, download,
+    signIn, silentToken, checkUpdate, applyUpdate, shareFile, setNight, hasFinger, checkFinger, upload, download,
     exit: () => App.exitApp(),
     onBack: (fn) => App.addListener('backButton', fn),
   };
