@@ -1,0 +1,61 @@
+import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
+import { SocialLogin } from '@capgo/capacitor-social-login';
+
+const WEB_CLIENT_ID = '760450168678-pbco0nqc07d9q19ivp1kvqk2n3vcjno4.apps.googleusercontent.com';
+const SCOPES = ['https://www.googleapis.com/auth/drive.appdata'];
+const FILE = 'hisab-khata.json';
+let ready, token = '';
+
+const init = () => ready || (ready = SocialLogin.initialize({ google: { webClientId: WEB_CLIENT_ID } }));
+
+async function signIn() {
+  await init();
+  const { result } = await SocialLogin.login({ provider: 'google', options: { scopes: SCOPES } });
+  token = result.accessToken?.token || '';
+  if (!token) throw new Error('Drive অনুমতি পাওয়া যায়নি');
+  return result.profile?.email || '';
+}
+
+async function silentToken() {
+  if (token) return token;
+  await init();
+  try { token = (await SocialLogin.getAuthorizationCode({ provider: 'google' })).accessToken || ''; } catch (e) { token = ''; }
+  return token;
+}
+
+async function api(url, opt = {}) {
+  const r = await fetch(url, { ...opt, headers: { ...opt.headers, Authorization: 'Bearer ' + token } });
+  if (r.status === 401) { token = ''; throw new Error('আবার Gmail সাইন ইন করতে হবে'); }
+  if (!r.ok) throw new Error('Google Drive ত্রুটি ' + r.status);
+  return r;
+}
+
+async function find() {
+  const q = encodeURIComponent(`name='${FILE}'`);
+  const r = await api(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&orderBy=modifiedTime desc&fields=files(id,modifiedTime)`);
+  return (await r.json()).files?.[0];
+}
+
+async function upload(data) {
+  const old = await find();
+  const body = new FormData();
+  const meta = old ? {} : { name: FILE, parents: ['appDataFolder'] };
+  body.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+  body.append('file', new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  await api(`https://www.googleapis.com/upload/drive/v3/files${old ? '/' + old.id : ''}?uploadType=multipart`, { method: old ? 'PATCH' : 'POST', body });
+}
+
+async function download() {
+  const f = await find();
+  if (!f) return null;
+  return (await api(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).json();
+}
+
+if (Capacitor.isNativePlatform()) {
+  window.Native = {
+    signIn, silentToken, upload, download,
+    exit: () => App.exitApp(),
+    onBack: (fn) => App.addListener('backButton', fn),
+  };
+}

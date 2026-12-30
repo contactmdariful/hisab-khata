@@ -1,0 +1,32 @@
+{
+  "name": "hisab-khata",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "esbuild src/native.js --bundle --minify --outfile=www/native.bundle.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/contactmdariful/hisab-khata.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/contactmdariful/hisab-khata/issues"
+  },
+  "homepage": "https://github.com/contactmdariful/hisab-khata#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capgo/capacitor-social-login": "^9.0.3",
+    "@fontsource/anek-bangla": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.1",
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}

@@ -1,0 +1,5 @@
+node_modules/
+*.jks
+*.keystore
+*.apk
+www/native.bundle.js

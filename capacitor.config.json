@@ -1,0 +1,2 @@
+{ "appId": "com.hatmeeitacademy.hisab", "appName": "হিসাব খাতা", "webDir": "www",
+  "plugins": { "SocialLogin": { "providers": { "google": true, "facebook": false, "apple": false, "twitter": false } } } }
