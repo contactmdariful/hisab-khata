@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
+import { NativeBiometric } from '@capgo/capacitor-native-biometric';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 
 const WEB_CLIENT_ID = '760450168678-pbco0nqc07d9q19ivp1kvqk2n3vcjno4.apps.googleusercontent.com';
@@ -67,10 +68,14 @@ async function applyUpdate(u) {
   await CapacitorUpdater.set(bundle);
 }
 
+// ফিঙ্গারপ্রিন্ট: ফোনে সেভ করা ছাপ দিয়ে যাচাই
+const hasFinger = () => NativeBiometric.isAvailable().then((r) => !!r.isAvailable, () => false);
+const checkFinger = () => NativeBiometric.verifyIdentity({ title: 'হিসাব খাতা খুলুন', negativeButtonText: 'PIN দিন' });
+
 if (Capacitor.isNativePlatform()) {
   CapacitorUpdater.notifyAppReady();
   window.Native = {
-    signIn, silentToken, checkUpdate, applyUpdate, upload, download,
+    signIn, silentToken, checkUpdate, applyUpdate, hasFinger, checkFinger, upload, download,
     exit: () => App.exitApp(),
     onBack: (fn) => App.addListener('backButton', fn),
   };

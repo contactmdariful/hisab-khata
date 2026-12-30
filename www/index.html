@@ -230,7 +230,7 @@ function manage(){const sec=(k,title,all)=>`<div class="box"><label>${title}</la
 function removeName(k,n){const used=k==='acc'?S.tx.some(t=>t.acc===n||t.to===n)||num(S.open[n]):S.tx.some(t=>t.type===k&&t.cat===n);
  if(used)return toast('এই নামে হিসাব বা টাকা আছে, তাই বাদ দেওয়া যাবে না');S.extra[k]=S.extra[k].filter(x=>x!==n);delete S.open[n];if(k==='expense')delete S.budget[n];save();manage()}
 let bt;const save=(quiet)=>{sync();if(!quiet)S.changed=Date.now();try{localStorage.setItem('khata1',JSON.stringify(S))}catch(e){toast('ফোনে সেভ করা গেল না')}if(!quiet&&S.gmail&&window.Native){clearTimeout(bt);bt=setTimeout(()=>backup(false),4000)}};
-const LOCAL=['pin','act','ok','gmail','backup','changed','saved'];
+const LOCAL=['finger','fingerAsked','pin','act','ok','gmail','backup','changed','saved'];
 const payload=()=>{const d={...S};LOCAL.forEach(k=>delete d[k]);return d};
 async function backup(ask){if(!window.Native)return toast('ব্যাকআপ শুধু Android অ্যাপে হয়');
  try{if(!await Native.silentToken()){if(!ask)return;await Native.signIn()}const at=S.changed||0;await Native.upload(payload());S.saved=at;S.backup=new Date().toLocaleString('bn-BD');save(true);if(ask){toast('Drive-এ ব্যাকআপ হয়েছে ✓');settings()}}catch(e){if(ask)toast('ব্যাকআপ হয়নি: '+e.message)}}
@@ -367,7 +367,7 @@ function settings(){page('সেটিংস',`<div class="list" style="margin-t
  <button class="btn alt" data-open="manage">➕ খাত ও অ্যাকাউন্ট যোগ করুন</button><h2>শুরুতে কত টাকা ছিল</h2>${ACC.map((a,k)=>`<label for="o${k}">${a}</label><input id="o${k}" inputmode="decimal" value="${bn(S.open[a]||'')}" placeholder="০">`).join('')}
  <h2>মাসিক বাজেট</h2>${CATS.expense.map((c,k)=>`<label for="b${k}">${c}</label><input id="b${k}" inputmode="decimal" value="${bn(S.budget[c]||'')}" placeholder="সীমা নেই">`).join('')}
  <button class="btn" data-act="saveset">সেভ করুন</button>
- <h2>নিরাপত্তা</h2><button class="btn alt" data-act="newpin">PIN বদলান</button><button class="btn alt" data-act="lock">এখনই লক করুন</button><button class="btn alt" data-act="exit">অ্যাপ থেকে বের হন</button>
+ <h2>নিরাপত্তা</h2><button class="btn alt" data-act="newpin">PIN বদলান</button><button class="btn alt" data-act="finger">👆 ফিঙ্গারপ্রিন্ট লক: ${S.finger?'চালু':'বন্ধ'}</button><button class="btn alt" data-act="lock">এখনই লক করুন</button><button class="btn alt" data-act="exit">অ্যাপ থেকে বের হন</button>
  <h2>ব্যাকআপ</h2>${S.gmail?`<div class="card">${esc(S.gmail)}<div class="mute">শেষ ব্যাকআপ: ${S.backup||'হয়নি'}${(S.changed||0)>(S.saved||0)?' · নতুন হিসাব বাকি আছে':''}</div></div><button class="btn alt" data-act="backupnow">এখন ব্যাকআপ করুন</button><button class="btn alt" data-act="restoreask">Drive থেকে ফিরিয়ে আনুন</button>`:`<div class="card">Gmail যুক্ত করা নেই।<div class="mute">হিসাব এখন শুধু এই ফোনে আছে।</div></div><button class="btn alt" data-act="connect">Gmail যুক্ত করুন</button>`}
  <h2>অ্যাপ</h2><button class="btn alt" data-act="checkupdate">আপডেট দেখুন · সংস্করণ ${bn(APP_VERSION)}</button><h2>সাহায্য</h2><button class="btn alt" data-act="wa">WhatsApp-এ যোগাযোগ করুন</button>
  <button class="btn alt out" data-act="wipe">সব হিসাব মুছে ফেলুন</button>`)}
@@ -378,13 +378,19 @@ const hash=s=>{let h=5381;for(const c of 'khata:'+s)h=(h*33^c.charCodeAt(0))>>>0
 const gate=h=>{$('gate').style.display='block';$('g').innerHTML='<img src="logo.png" alt="হিসাব খাতা">'+h};
 function pad(m){mode=m;pin='';draw()}
 function draw(){const title={old:'বর্তমান PIN দিন',unlock:'PIN দিন',set:'নতুন ৪ সংখ্যার PIN দিন',confirm:'PIN-টি আবার দিন'}[mode];
- gate(`<h3>${title}</h3><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?'on':''}"></i>`).join('')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-key="${n}">${bn(n)}</button>`).join('')}<span></span><button data-key="0">০</button><button data-key="x" aria-label="মুছুন">⌫</button></div>${mode==='unlock'?`<button class="link" data-act="forgot">PIN ভুলে গেছি</button>`:changing?'<button class="link" data-act="cancelpin">বাতিল</button>':''}`)}
+ gate(`<h3>${title}</h3><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?'on':''}"></i>`).join('')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-key="${n}">${bn(n)}</button>`).join('')}<span></span><button data-key="0">০</button><button data-key="x" aria-label="মুছুন">⌫</button></div>${mode==='unlock'?`${S.finger?'<button class="link" data-act="touch">👆 ফিঙ্গারপ্রিন্ট দিয়ে খুলুন</button><br>':''}<button class="link" data-act="forgot">PIN ভুলে গেছি</button>`:changing?'<button class="link" data-act="cancelpin">বাতিল</button>':''}`)}
 function key(k){if(Date.now()<until)return toast('৩০ সেকেন্ড পরে চেষ্টা করুন');
  if(k==='x')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;draw();if(pin.length<4)return;
  if(mode==='set'){first=pin;pad('confirm')}
  else if(mode==='confirm'){if(pin!==first){toast('দুটো PIN মেলেনি, আবার দিন');return pad('set')}S.pin=hash(pin);S.ok=true;changing=false;save();unlock();toast('PIN সেট হয়েছে')}
  else if(hash(pin)===S.pin){fails=0;if(mode==='old')pad('set');else unlock()}else{if(++fails>=5){until=Date.now()+30000;fails=0;toast('৫ বার ভুল হয়েছে। ৩০ সেকেন্ড অপেক্ষা করুন')}else toast('ভুল PIN');pad(mode)}}
-const unlock=()=>{$('gate').style.display='none';render()};
+const unlock=()=>{$('gate').style.display='none';render();offerFinger()};
+let scanning=false;
+async function scan(){if(scanning||!window.Native)return false;scanning=true;try{await Native.checkFinger();return true}catch(e){return false}finally{scanning=false}}
+async function tryFinger(){if(S.finger&&mode==='unlock'&&await scan()&&mode==='unlock'&&$('gate').style.display==='block'){fails=0;unlock()}}
+async function offerFinger(){if(!window.Native||S.finger||S.fingerAsked||!await Native.hasFinger())return;S.fingerAsked=true;save(true);
+ $('ask').innerHTML='<div><h3>👆 ফিঙ্গারপ্রিন্ট চালু করবেন?</h3><p>পরের বার আঙুলের ছাপ দিয়ে অ্যাপ খুলতে পারবেন। PIN-ও কাজ করবে।</p><button class="btn" data-act="fingeron">চালু করুন</button><button class="btn alt" data-act="exitno">এখন না</button></div>';$('ask').style.display='grid'}
+async function setFinger(on){if(on){if(!window.Native)return toast('শুধু Android অ্যাপে হয়');if(!await Native.hasFinger())return toast('ফোনের সেটিংসে আগে আঙুলের ছাপ যোগ করুন');if(!await scan())return toast('ছাপ মেলেনি, চালু হয়নি')}S.finger=on;S.fingerAsked=true;save(true);toast(on?'ফিঙ্গারপ্রিন্ট চালু হলো ✓':'ফিঙ্গারপ্রিন্ট বন্ধ হলো')}
 /* অ্যাক্টিভেশন: কোডটি অ্যাপে লেখা থাকে না, শুধু তার হ্যাশ থাকে */
 const APP_VERSION='1.1.0';let update=null;
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);return false};
@@ -430,7 +436,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
    S.tx.push({id:Date.now(),type:'expense',cat:'বাজার',amt:a,acc:'নগদ',book:'সংসার',date:today(),note:got.map(i=>i.name).join(', ')});S.list=S.list.filter(i=>!i.done);save();close();render();toast('বাজার খরচ লেখা হয়েছে');break}
   case 'copy':{const m=ofMonth(month).filter(inBook);Promise.resolve().then(()=>navigator.clipboard.writeText(`হিসাব খাতা (${bn(month)}, ${book})\nআয়: ${tk(sum(m,'income'))}\nখরচ: ${tk(sum(m,'expense'))}`)).then(()=>toast('কপি হয়েছে'),()=>toast('এই ব্রাউজারে কপি করা গেল না'));break}
   case 'saveset':ACC.forEach((a,k)=>S.open[a]=num($('o'+k).value));CATS.expense.forEach((c,k)=>S.budget[c]=num($('b'+k).value));save();close();render();toast('সেভ হয়েছে');break;
-  case 'wipe':if(sure(b)){S=Object.assign(fresh(),{act:S.act,ok:true,pin:S.pin,gmail:S.gmail,name:S.name,me:S.me,extra:S.extra});save();settings();toast('মুছে ফেলা হয়েছে')}break;
+  case 'wipe':if(sure(b)){S=Object.assign(fresh(),{act:S.act,ok:true,pin:S.pin,gmail:S.gmail,name:S.name,me:S.me,extra:S.extra,finger:S.finger,fingerAsked:S.fingerAsked});save();settings();toast('মুছে ফেলা হয়েছে')}break;
   case 'newpin':close();changing=true;pad('old');break;
   case 'cancelpin':changing=false;unlock();break;
   case 'exit':askExit();break;
@@ -441,6 +447,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   case 'lock':close();pad('unlock');break;
   case 'forgot':changing=false;if(S.gmail&&window.Native)Native.signIn().then(m=>m===S.gmail?pad('set'):toast('যে Gmail যুক্ত ছিল সেটি দিয়ে সাইন ইন করুন'),()=>toast('সাইন ইন হয়নি'));else askCode('reset','PIN রিসেট');break;
   case 'wa':whatsapp();break;
+  case 'finger':setFinger(!S.finger).then(()=>{if($('page').style.display==='block')settings()});break;
+  case 'fingeron':noAsk();setFinger(true);break;
+  case 'touch':tryFinger();break;
   case 'checkupdate':lookUpdate(true);break;
   case 'doupdate':if(!update)return;b.disabled=true;b.textContent='নামছে…';Native.applyUpdate(update).catch(()=>{b.disabled=false;b.textContent='আপডেট করুন';toast('আপডেট হলো না। আবার চেষ্টা করুন')});break;
   case 'reset':okCode().then(ok=>ok?pad('set'):toast('কোড মেলেনি'));break;
@@ -462,9 +471,9 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='cph'){(S.phone
 document.addEventListener('change',e=>{const f=e.target.id==='photo'&&e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),m=Math.min(im.width,im.height);c.width=c.height=160;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);me().photo=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(im.src);save();render(true);profile()};im.onerror=()=>toast('ছবিটি খোলা গেল না');im.src=URL.createObjectURL(f)});
 document.addEventListener('change',e=>{if(e.target.type==='date'&&$('fx')){read();entry()}});
 document.addEventListener('click',e=>{if(e.target.type==='date')try{e.target.showPicker()}catch(x){}});
-let hidden=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidden=Date.now();else if(S.act&&S.pin&&hidden&&Date.now()-hidden>60000){close();noAsk();changing=false;pad('unlock')}});
+let hidden=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidden=Date.now();else if(S.act&&S.pin&&hidden&&Date.now()-hidden>60000){close();noAsk();changing=false;pad('unlock');tryFinger()}});
 render();lookUpdate();
-if(!S.act)askCode('code','আয়, খরচ আর ধার-দেনার হিসাব');else if(S.pin)pad('unlock');else if(S.ok)pad('set');else askCode('code','আয়, খরচ আর ধার-দেনার হিসাব');
+if(!S.act)askCode('code','আয়, খরচ আর ধার-দেনার হিসাব');else if(S.pin){pad('unlock');tryFinger()}else if(S.ok)pad('set');else askCode('code','আয়, খরচ আর ধার-দেনার হিসাব');
 </script>
 </body>
 </html>
