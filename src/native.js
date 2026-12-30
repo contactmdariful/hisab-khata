@@ -36,26 +36,54 @@ async function api(url, opt = {}) {
   return r;
 }
 
-async function find() {
-  const q = encodeURIComponent(`name='${FILE}'`);
+async function find(name = FILE) {
+  const q = encodeURIComponent(`name='${name}'`);
   const r = await api(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&orderBy=modifiedTime desc&fields=files(id,modifiedTime)`);
   return (await r.json()).files?.[0];
 }
 
-async function upload(data) {
-  const old = await find();
+const read = async (f) => (await api(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).json();
+
+async function write(name, data, old) {
   const body = new FormData();
-  const meta = old ? {} : { name: FILE, parents: ['appDataFolder'] };
+  const meta = old ? {} : { name, parents: ['appDataFolder'] };
   body.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
   body.append('file', new Blob([JSON.stringify(data)], { type: 'application/json' }));
   await api(`https://www.googleapis.com/upload/drive/v3/files${old ? '/' + old.id : ''}?uploadType=multipart`, { method: old ? 'PATCH' : 'POST', body });
 }
 
+// মূল ব্যাকআপ বদলানোর আগে পুরনো কপি আলাদা রাখা হয়
+const PREV = 'hisab-khata-prev.json';
+const SAFE = 'hisab-khata-safe.json';
+
+async function upload(data, opt = {}) {
+  const old = await find();
+  if (old) {
+    const before = await read(old);
+    const had = before?.tx?.length || 0;
+    const now = data?.tx?.length || 0;
+    if (had && (opt.archive || now < had / 2)) await write(SAFE, before, await find(SAFE));
+    if (had && new Date(old.modifiedTime).toDateString() !== new Date().toDateString()) await write(PREV, before, await find(PREV));
+  }
+  await write(FILE, data, old);
+}
+
 async function download() {
   const f = await find();
-  if (!f) return null;
-  return (await api(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).json();
+  return f ? read(f) : null;
 }
+
+async function versions() {
+  const out = [];
+  for (const [name, label] of [[FILE, 'সর্বশেষ ব্যাকআপ'], [PREV, 'আগের দিনের কপি'], [SAFE, 'বড় পরিবর্তনের আগের কপি']]) {
+    const f = await find(name);
+    if (f) out.push({ label, time: f.modifiedTime, data: await read(f) });
+  }
+  return out;
+}
+
+const putFile = async (name, data) => write(name, data, await find(name));
+const getFile = async (name) => { const f = await find(name); return f ? read(f) : null; };
 
 const UPDATE_URL = 'https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/version.json';
 
@@ -95,7 +123,7 @@ async function setNight(on) {
 if (Capacitor.isNativePlatform()) {
   CapacitorUpdater.notifyAppReady();
   window.Native = {
-    signIn, silentToken, checkUpdate, applyUpdate, shareFile, setNight, hasFinger, checkFinger, upload, download,
+    signIn, silentToken, checkUpdate, applyUpdate, shareFile, setNight, hasFinger, checkFinger, upload, download, versions, putFile, getFile,
     exit: () => App.exitApp(),
     onBack: (fn) => App.addListener('backButton', fn),
   };
