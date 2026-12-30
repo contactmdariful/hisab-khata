@@ -2,6 +2,8 @@ import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { NativeBiometric } from '@capgo/capacitor-native-biometric';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 
 const WEB_CLIENT_ID = '760450168678-pbco0nqc07d9q19ivp1kvqk2n3vcjno4.apps.googleusercontent.com';
@@ -72,10 +74,17 @@ async function applyUpdate(u) {
 const hasFinger = () => NativeBiometric.isAvailable().then((r) => !!r.isAvailable, () => false);
 const checkFinger = () => NativeBiometric.verifyIdentity({ title: 'হিসাব খাতা খুলুন', negativeButtonText: 'PIN দিন' });
 
+// ফাইল বানিয়ে শেয়ার মেনু খোলা (সেভ, WhatsApp, Drive ইত্যাদি)
+async function shareFile(name, base64) {
+  if (!Capacitor.isPluginAvailable('Share') || !Capacitor.isPluginAvailable('Filesystem')) throw new Error('নতুন APK ইনস্টল করতে হবে');
+  const { uri } = await Filesystem.writeFile({ path: name, data: base64, directory: Directory.Cache });
+  try { await Share.share({ title: name, files: [uri] }); } catch (e) { if (!/cancel/i.test(e.message)) throw e; }
+}
+
 if (Capacitor.isNativePlatform()) {
   CapacitorUpdater.notifyAppReady();
   window.Native = {
-    signIn, silentToken, checkUpdate, applyUpdate, hasFinger, checkFinger, upload, download,
+    signIn, silentToken, checkUpdate, applyUpdate, shareFile, hasFinger, checkFinger, upload, download,
     exit: () => App.exitApp(),
     onBack: (fn) => App.addListener('backButton', fn),
   };
