@@ -1,6 +1,6 @@
 {
- "version": "1.4.1",
- "notes": "নতুন বাংলা ফন্ট, আর আপডেট এলে পপআপ দেখাবে",
- "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.4.1.zip",
- "checksum": "bf2299cdfe19c3380600f5b2c84ad146d600ce6be7289eb341e5ea6015b0eabb"
+ "version": "1.7.0",
+ "notes": "ডাটা আরও নিরাপদ, PIN রিকভারি কোড, বাজারের দাম ভাগ করে পরিশোধ, সঞ্চয়, কিস্তি, যাকাত, রসিদের ছবি, ফিল্টার, লেখার সাইজ ও হালকা লেখা",
+ "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.7.0.zip",
+ "checksum": "b9162389a351e03ad1c618efd6eac6b861c30dd50961844f5d529e75aac429c1"
 }
