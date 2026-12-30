@@ -1,6 +1,6 @@
 {
- "version": "1.4.0",
- "notes": "নতুন ডিজাইন: এক স্ক্রিনে হিসাব লেখা, আলাদা রিপোর্ট, সাজানো সেটিংস, ইংরেজি সংখ্যা",
- "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.4.0.zip",
- "checksum": "1882a0abe14e2b31694e77a28f34e3ab7337491bb0392de7bb96af83540f3ea4"
+ "version": "1.4.1",
+ "notes": "নতুন বাংলা ফন্ট, আর আপডেট এলে পপআপ দেখাবে",
+ "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.4.1.zip",
+ "checksum": "bf2299cdfe19c3380600f5b2c84ad146d600ce6be7289eb341e5ea6015b0eabb"
 }
