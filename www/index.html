@@ -191,6 +191,12 @@ nav .plus span,nav .plus.on span{background:var(--brand2);color:#fff;border:0;bo
 .upd{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border:1px solid var(--brand2);border-radius:14px}
 .upd span{flex:1}.upd small{display:block;color:var(--mute)}.upd button{background:var(--brand2);color:#fff;border-radius:10px;padding:6px 14px}
 </style>
+<style>
+.hq{width:44px;height:44px;border-radius:50%;background:var(--soft);font-weight:600;font-size:18px}
+details{border-bottom:1px solid var(--line);padding:4px 0}summary{padding:11px 0;font-weight:500;cursor:pointer}details ol{padding:0 0 4px 22px;color:var(--mute)}details li{margin-bottom:4px}
+.start{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:4px 14px;background:var(--card)}.start h2{margin:10px 0 0}
+#ask a.btn{margin-top:8px}
+</style>
 <div id="ask"></div>
 <div id="app"><main id="view"></main><nav id="nav"></nav></div>
 <div class="page" id="page"><div id="form"></div></div>
@@ -260,23 +266,24 @@ function donut(l,label){const c=cats(l),all=c.reduce((s,x)=>s+x[1],0);if(!all)re
  const top=c.slice(0,3),rest=c.slice(3).reduce((s,x)=>s+x[1],0);if(rest)top.push(['বাকি সব',rest]);let at=0;
  const g=top.map((x,i)=>{const a=at;at+=x[1]/all*100;return `${COL[i]} ${a}% ${at}%`}).join(',');
  return `<div class="card donut"><div class="ring" style="background:conic-gradient(${g})"><div><b class="num">${tk(all)}</b><small class="mute">${label}</small></div></div><div class="legend">${top.map((x,i)=>`<p><i style="background:${COL[i]}"></i><span>${esc(x[0])}</span><b>${bn(Math.round(x[1]/all*100))}%</b></p>`).join('')}</div></div>`}
-const bar=(title,sub)=>`<div class="bar0"><h1>${title}<small>${sub}</small></h1><span class="hb">${tab==='home'?`<button class="bell" data-open="alerts" aria-label="নোটিফিকেশন">🔔${alerts().length?`<i>${bn(alerts().length)}</i>`:''}</button>`:''}<button class="ava" data-open="settings" aria-label="সেটিংস">${face()}</button></span></div>`;
+const bar=(title,sub)=>`<div class="bar0"><h1>${title}<small>${sub}</small></h1><span class="hb">${tab==='home'?`<button class="hq" data-open="help" aria-label="গাইড">?</button><button class="bell" data-open="alerts" aria-label="নোটিফিকেশন">🔔${alerts().length+dueBills().length?`<i>${bn(alerts().length+dueBills().length)}</i>`:''}</button>`:''}<button class="ava" data-open="settings" aria-label="সেটিংস">${face()}</button></span></div>`;
 const me=()=>S.me||(S.me={});
 const face=()=>me().photo&&/^data:image\//.test(me().photo)?`<img src="${esc(me().photo)}" alt="">`:esc((S.name||'আ').trim().charAt(0));
 function alerts(){const p=people(),lim=iso(new Date(Date.now()+7*864e5));return S.tx.filter(t=>t.due&&t.due<=lim&&p[t.person]&&p[t.person][t.type==='lend'?'get':'give']>0).sort((a,b)=>a.due.localeCompare(b.due))}
 const alertRow=t=>`<button class="row" data-person="${esc(t.person)}"><span class="ic">⏰</span><span class="t">${esc(t.person)}<small>${t.type==='lend'?'টাকা ফেরত পাবেন':'টাকা শোধ করবেন'} · ${t.due<today()?'তারিখ পার হয়েছে ('+day(t.due)+')':day(t.due)}</small></span></button>`;
-function alertsPage(){page('নোটিফিকেশন',list(alerts().map(alertRow),'আগামী ৭ দিনে কোনো ধার-দেনার তারিখ নেই।')+'')}
+function alertsPage(){page('নোটিফিকেশন',list(dueBills().map(billRow).concat(alerts().map(alertRow)),'এখন মনে করিয়ে দেওয়ার মতো কিছু নেই।')+'')}
 const digits=v=>String(v||'').replace(/[০-৯]/g,d=>BN.indexOf(d)).replace(/[^\d+]/g,'');
 function msgFor(n){const x=people()[n];return `আসসালামু আলাইকুম ${n}, আপনার কাছে আমার ${tk(x?x.get:0)} পাওনা আছে। সুবিধামতো পাঠালে উপকার হয়।${me().pay?' আমার বিকাশ/নগদ: '+me().pay:''}${S.name?'\n— '+S.name:''}`}
 function links(){const ph=digits($('cph').value),m=encodeURIComponent($('msg').value);let w=ph.replace('+','');if(w.startsWith('0'))w='88'+w;
  $('sms').href=`sms:${ph}?body=${m}`;$('wa').href=`https://wa.me/${w}?text=${m}`}
 function personPage(n){const x=people()[n]||{get:0,give:0},ph=(S.phones||{})[n]||'';
  page(esc(n),`<div class="two" style="margin-top:12px"><div class="card">আমি পাবো<b class="in">${tk(x.get)}</b></div><div class="card">আমি দেবো<b class="out">${tk(x.give)}</b></div></div>
+ <div class="two" style="margin-top:4px">${x.get>0?`<button class="btn" data-for="back" data-n="${esc(n)}">ফেরত পেলাম</button>`:''}${x.give>0?`<button class="btn" data-for="repay" data-n="${esc(n)}">শোধ দিলাম</button>`:''}<button class="btn alt" data-for="lend" data-n="${esc(n)}">হাওলাত দিলাম</button><button class="btn alt" data-for="borrow" data-n="${esc(n)}">ধার নিলাম</button></div>
  <label for="cph">মোবাইল নম্বর</label><input id="cph" data-who="${esc(n)}" inputmode="tel" placeholder="০১XXXXXXXXX" value="${esc(ph)}">
  ${x.get>0?`<div class="box"><label for="msg">তাগাদার মেসেজ (বদলাতে পারবেন)</label><textarea id="msg">${esc(msgFor(n))}</textarea>
  <a class="btn" id="sms" target="_blank" rel="noopener">💬 SMS পাঠান</a><a class="btn alt" id="wa" target="_blank" rel="noopener">WhatsApp-এ পাঠান</a><button class="btn alt" data-act="copymsg">মেসেজ কপি করুন</button>
  <p class="mute">মেসেজ অ্যাপ খুলবে, Send আপনি চাপবেন। খরচ আপনার সিমের। না খুললে কপি করে পাঠান।</p></div>`:''}
- <h2>লেনদেন</h2>${list(sorted(S.tx.filter(t=>DEBT.includes(t.type)&&t.person===n)).map(t=>txRow(t)),'')}`);if($('msg'))links()}
+ <button class="btn alt" data-act="statement" data-n="${esc(n)}">WhatsApp-এ পুরো বিবরণী পাঠান</button><h2>লেনদেন</h2>${list(sorted(S.tx.filter(t=>DEBT.includes(t.type)&&t.person===n)).map(t=>txRow(t)),'')}`);if($('msg'))links()}
 function profile(){const m=me();page('আমার প্রোফাইল',`<div class="pic">${face()}</div><label class="btn alt" style="display:block;text-align:center">ছবি বদলান<input id="photo" type="file" accept="image/*" hidden></label>
  <label for="pn">নাম</label><input id="pn" value="${esc(S.name)}"><label for="pp">মোবাইল নম্বর</label><input id="pp" inputmode="tel" value="${esc(m.phone||'')}">
  <label for="pb">ব্যবসা/দোকানের নাম</label><input id="pb" value="${esc(m.biz||'')}"><label for="pay">বিকাশ/নগদ নম্বর (তাগাদার মেসেজে যাবে)</label><input id="pay" inputmode="tel" value="${esc(m.pay||'')}">
@@ -296,15 +303,14 @@ home(){const m=ofMonth(today().slice(0,7)),inc=sum(m,'income'),exp=sum(m,'expens
  const due=S.tx.filter(t=>t.due&&t.due<=today()&&p[t.person]&&p[t.person][t.type==='lend'?'get':'give']>0);
  return `<div class="hero">${bar(esc(S.name||'বন্ধু'),'স্বাগতম')}<div class="total">মোট টাকা আছে<b>${tk(ACC.reduce((s,a)=>s+bal(a),0))}</b></div><div class="three">${ACC.map(a=>`<div>${a}<b>${tk(bal(a))}</b></div>`).join('')}</div><div class="io"><div>এই মাসের আয়<b class="in">${tk(inc)}</b></div><div>এই মাসের খরচ<b class="out">${tk(exp)}</b></div></div></div>
  ${update?`<div class="upd"><span>নতুন আপডেট ${bn(esc(update.version))}<small>${esc(update.notes||'')}</small></span><button data-act="doupdate">আপডেট করুন</button></div>`:''}
+ ${starter()}
  <div class="quick tiles">${tile('data-new="income"','down','আয়','c1')}${tile('data-new="expense"','up','খরচ','c2')}${tile('data-tab="debt"','people','ধার-দেনা','c3')}${tile('data-open="bazar"','bag','বাজার ফর্দ','c5')}</div>
  ${due.map(t=>`<div class="note">⏰ ${esc(t.person)}: ${t.type==='lend'?'টাকা ফেরত পাওয়ার':'টাকা শোধ করার'} তারিখ ${day(t.due)}</div>`).join('')}
  <div class="sec"><h2>পাওনা ও দেনা</h2><div class="two"><button class="g-in" data-tab="debt">আমি পাবো<b>${tk(total('get'))}</b></button><button class="g-out" data-tab="debt">আমি দেবো<b>${tk(total('give'))}</b></button></div></div>
  <div class="sec"><h2>সাম্প্রতিক <button data-tab="book">সব দেখুন</button></h2>${list(sorted(S.tx).slice(0,4).map(t=>txRow(t)),'নিচের + চেপে প্রথম হিসাব লিখুন।')}</div>`},
 book(){return bar('খাতা','সব লেনদেন। ভুল হলে চেপে ঠিক করুন')+`<div class="seg" style="margin-top:12px">${[['all','সব'],['in','আয়'],['out','খরচ'],['debt','ধার-দেনা']].map(x=>`<button class="${filt===x[0]?'on':''}" data-filt="${x[0]}">${x[1]}</button>`).join('')}</div><input id="q" placeholder="নাম, খাত বা নোট দিয়ে খুঁজুন" aria-label="খুঁজুন" value="${esc(query)}"><div id="found">${found()}</div>`},
-debt(){const p=Object.entries(people());
- return bar('ধার-দেনা','কার কাছে পাবেন, কাকে দেবেন')+`<div class="two" style="margin-top:8px"><div class="card">আমি পাবো<b class="in">${tk(total('get'))}</b></div><div class="card">আমি দেবো<b class="out">${tk(total('give'))}</b></div></div>
- <h2>নতুন</h2><div class="tiles">${tile('data-new="lend"','up','হাওলাত দিলাম','c3')}${tile('data-new="back"','down','ফেরত পেলাম','c1')}${tile('data-new="borrow"','down','ধার নিলাম','c4')}${tile('data-new="repay"','up','শোধ দিলাম','c2')}</div>
- <h2>মানুষ অনুযায়ী</h2><p class="mute">নামে চাপ দিলে তাগাদা পাঠাতে পারবেন</p>${list(p.map(([n,x])=>`<button class="row" data-person="${esc(n)}"><span class="face" style="margin:0;width:42px;height:42px">${esc(n.charAt(0))}</span><span class="t">${esc(n)}<small>${x.get>0?'আমি পাবো':''}${x.get>0&&x.give>0?' ও ':''}${x.give>0?'আমি দেবো':''}${x.get<=0&&x.give<=0?'হিসাব শোধ':''}</small></span><span style="text-align:right">${x.get>0?`<strong class="in">${tk(x.get)}</strong>`:''}${x.give>0?`<br><strong class="out">${tk(x.give)}</strong>`:''}</span></button>`),'কোনো ধার-দেনা নেই।')}`},
+debt(){return bar('ধার-দেনা','নামে চাপ দিয়ে হিসাব লিখুন')+`<div class="two" style="margin-top:12px"><div class="card">আমি পাবো<b class="in">${tk(total('get'))}</b></div><div class="card">আমি দেবো<b class="out">${tk(total('give'))}</b></div></div>
+ <button class="btn" data-act="newperson">+ নতুন ব্যক্তি</button><input id="pq" placeholder="নাম খুঁজুন" aria-label="নাম খুঁজুন" value="${esc(pq)}" style="margin-top:12px"><div id="plist">${peopleList()}</div>`},
 report(){const m=ofMonth(month).filter(inBook),inc=sum(m,'income'),exp=sum(m,'expense');
  const name=new Date(month+'-15T00:00').toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
  const week=[6,5,4,3,2,1,0].map(n=>{const d=ago(n);return [new Date(d+'T00:00').toLocaleDateString('bn-BD',{weekday:'short'}),sum(S.tx.filter(t=>t.date===d&&inBook(t)),'expense')]}),mx=Math.max(1,...week.map(x=>x[1]));
@@ -317,6 +323,51 @@ report(){const m=ofMonth(month).filter(inBook),inc=sum(m,'income'),exp=sum(m,'ex
 function found(){const q=query.trim();const ok={all:()=>true,in:t=>t.type==='income',out:t=>t.type==='expense',debt:t=>DEBT.includes(t.type)}[filt];
  const l=sorted(S.tx.filter(t=>ok(t)&&(!q||[t.cat,t.person,t.note,TYPES[t.type],t.acc].join(' ').includes(q))));if(!l.length)return list([],'কিছু পাওয়া যায়নি।');
  return [...new Set(l.map(t=>t.date))].map(d=>{const x=l.filter(t=>t.date===d),e=sum(x,'expense');return `<div class="dh"><span>${day(d)}</span><span>${e?'খরচ '+tk(e):''}</span></div>${list(x.map(t=>txRow(t,true)),'')}`}).join('')}
+let pq='';
+function peopleList(){const p=people();Object.keys(S.people||{}).forEach(n=>{if(!p[n])p[n]={get:0,give:0}});
+ const l=Object.entries(p).filter(([n])=>!pq.trim()||n.includes(pq.trim())).sort((a,b)=>(b[1].get+b[1].give)-(a[1].get+a[1].give));
+ return list(l.map(([n,x])=>`<button class="row" data-person="${esc(n)}"><span class="ic">${esc(n.charAt(0))}</span><span class="t">${esc(n)}<small>${x.get>0&&x.give>0?'পাবো ও দেবো':x.get>0?'আমি পাবো':x.give>0?'আমি দেবো':'হিসাব শোধ'}</small></span><span style="text-align:right">${x.get>0?`<strong class="in">${tk(x.get)}</strong>`:''}${x.give>0?`<br><strong class="out">${tk(x.give)}</strong>`:''}</span></button>`),pq?'এই নামে কেউ নেই।':'এখনও কেউ নেই। "নতুন ব্যক্তি" চেপে শুরু করুন।')}
+function newPerson(){page('নতুন ব্যক্তি',`<label for="np">নাম</label><input id="np" placeholder="যেমন: রহিম ভাই"><label for="nph">মোবাইল নম্বর (না দিলেও চলবে)</label><input id="nph" inputmode="tel" placeholder="০১XXXXXXXXX"><button class="btn" data-act="saveperson">যোগ করুন</button>`)}
+function statement(n){const x=people()[n]||{get:0,give:0},l=sorted(S.tx.filter(t=>DEBT.includes(t.type)&&t.person===n)).reverse();
+ const word={lend:'আমি দিলাম',back:'ফেরত পেলাম',borrow:'আমি নিলাম',repay:'আমি শোধ দিলাম'};
+ return `হিসাবের বিবরণী: ${n}\n`+l.map(t=>`${full(t.date)}: ${word[t.type]} ${tk(t.amt)}${t.note?' ('+t.note+')':''}`).join('\n')+`\n\nআমার পাওনা: ${tk(x.get)}\nআমার দেনা: ${tk(x.give)}${S.name?'\n— '+S.name:''}`}
+const waNum=ph=>{const w=digits(ph).replace('+','');return w.startsWith('0')?'88'+w:w};
+function offerMessage(t){const ph=(S.phones||{})[t.person];if(!ph)return;const x=people()[t.person]||{get:0,give:0};
+ const did={lend:'আপনাকে দিলাম',back:'আপনার কাছ থেকে ফেরত পেলাম',borrow:'আপনার কাছ থেকে নিলাম',repay:'আপনাকে শোধ দিলাম'}[t.type];
+ const m=`আসসালামু আলাইকুম ${t.person}, ${full(t.date)} তারিখে ${did} ${tk(t.amt)}।${x.get>0?' এখন আপনার কাছে আমার পাওনা '+tk(x.get)+'।':''}${x.give>0?' এখন আমার কাছে আপনার পাওনা '+tk(x.give)+'।':''}${!x.get&&!x.give?' আমাদের হিসাব শোধ।':''}${S.name?'\n— '+S.name:''}`,e=encodeURIComponent(m);
+ $('ask').innerHTML=`<div><h3>${esc(t.person)}-কে জানাবেন?</h3><p>${esc(m)}</p><a class="btn" data-act="msgdone" target="_blank" rel="noopener" href="sms:${digits(ph)}?body=${e}">💬 SMS পাঠান</a><a class="btn alt" data-act="msgdone" target="_blank" rel="noopener" href="https://wa.me/${waNum(ph)}?text=${e}">WhatsApp-এ পাঠান</a><button class="btn alt" data-act="exitno">এখন না</button></div>`;$('ask').style.display='grid'}
+
+/* প্রতি মাসের হিসাব */
+const thisMonth=()=>today().slice(0,7);
+const billDate=b=>{const m=thisMonth(),last=new Date(+m.slice(0,4),+m.slice(5),0).getDate();return m+'-'+String(Math.min(b.day,last)).padStart(2,'0')};
+const dueBills=()=>(S.bills||[]).filter(b=>b.paid!==thisMonth()&&billDate(b)<=iso(new Date(Date.now()+3*864e5)));
+const billRow=b=>`<div class="row"><span class="ic">${svg(I.bill)}</span><span class="t">${esc(b.name)}<small>প্রতি মাসের ${bn(b.day)} তারিখ · ${tk(b.amt)}${b.paid===thisMonth()?' · এ মাসে হয়েছে ✓':''}</small></span>${b.paid===thisMonth()?'':`<button class="chip" data-paybill="${b.id}">লিখুন</button>`}<button data-dropbill="${b.id}" aria-label="বাদ দিন">✕</button></div>`;
+let bt_='expense';
+function bills(){page('প্রতি মাসের হিসাব',`<p class="mute">বেতন, বাসা ভাড়া, বিল বা কিস্তি একবার লিখে রাখুন। তারিখের ৩ দিন আগে থেকে মনে করিয়ে দেবে।</p>${list((S.bills||[]).map(billRow),'এখনও কিছু নেই।')}
+ <h2>নতুন যোগ করুন</h2><div class="seg">${[['expense','দিতে হবে'],['income','পাবো']].map(x=>`<button class="${bt_===x[0]?'on':''}" data-billtype="${x[0]}">${x[1]}</button>`).join('')}</div>
+ <label for="bname">নাম</label><input id="bname" placeholder="যেমন: বাসা ভাড়া"><label for="bamt">টাকা</label><input id="bamt" inputmode="decimal" placeholder="০"><label for="bday">মাসের কত তারিখে</label><input id="bday" inputmode="decimal" placeholder="১ থেকে ৩১"><button class="btn" data-act="savebill">যোগ করুন</button>`)}
+
+/* গাইড ও টিউটোরিয়াল */
+const GUIDE=[
+ ['শুরুতে কী করবেন',['ওপরের গোল বোতাম থেকে সেটিংস খুলুন','"শুরুতে কত টাকা ছিল" ঘরে নগদ, ব্যাংক আর বিকাশের টাকা লিখে সেভ করুন','এরপর যখনই টাকা আসে বা যায়, + বোতাম চেপে লিখুন'],'data-open="settings"'],
+ ['আয় লিখবেন যেভাবে',['নিচের + বোতাম চাপুন, তারপর "আয়"','টাকার পরিমাণ লিখুন','কোন খাত আর টাকা কোথায় রাখলেন বেছে নিন','"সেভ করুন" চাপুন'],'data-new="income"'],
+ ['খরচ লিখবেন যেভাবে',['+ চেপে "খরচ" বেছে নিন','টাকা, খাত আর কোথা থেকে দিলেন বেছে নিন','নোট চাইলে লিখুন, তারপর সেভ করুন'],'data-new="expense"'],
+ ['কাউকে ধার দিলে বা নিলে',['নিচে "ধার-দেনা" চাপুন','"নতুন ব্যক্তি" চেপে নাম ও নম্বর লিখুন','নামে চাপ দিয়ে "হাওলাত দিলাম" বা "ধার নিলাম" চাপুন','টাকা ফেরত পেলে বা শোধ দিলে সেই নাম থেকেই লিখুন'],'data-tab="debt"'],
+ ['তাগাদা ও বিবরণী পাঠাতে',['"ধার-দেনা" থেকে নামে চাপ দিন','মোবাইল নম্বর লিখুন','SMS বা WhatsApp বোতাম চাপুন, তারপর Send করুন'],'data-tab="debt"'],
+ ['বেতন, ভাড়া, বিল মনে রাখতে',['সেটিংস থেকে "প্রতি মাসের হিসাব" খুলুন','নাম, টাকা আর তারিখ লিখে যোগ করুন','তারিখ এলে 🔔 থেকে "লিখুন" চাপুন'],'data-open="bills"'],
+ ['বাজার ফর্দ',['হোম থেকে "বাজার ফর্দ" খুলুন','জিনিসের নাম যোগ করুন','কেনার সময় দাম লিখে টিক দিন','নিচের বোতাম চাপলে খরচে লেখা হবে'],'data-open="bazar"'],
+ ['ভুল হলে ঠিক করবেন যেভাবে',['নিচে "খাতা" চাপুন','ভুল লেনদেনটিতে চাপ দিন','ঠিক করে সেভ করুন, অথবা মুছে ফেলুন'],'data-tab="book"'],
+ ['রিপোর্ট ও বাজেট',['নিচে "রিপোর্ট" চাপুন, ‹ › দিয়ে মাস বদলান','বাজেট দিতে সেটিংসের "মাসিক বাজেট" ঘরে টাকা লিখুন'],'data-tab="report"'],
+ ['ব্যাকআপ ও ফিরিয়ে আনা',['সেটিংসে গিয়ে Gmail যুক্ত করুন','"এখন ব্যাকআপ করুন" চাপুন','ফোন বদলালে অ্যাপ ইনস্টল করে একই Gmail দিন, আগের হিসাব ফিরে আসবে'],'data-open="settings"'],
+ ['PIN ও ফিঙ্গারপ্রিন্ট',['সেটিংসে "PIN বদলান" চাপলে নতুন PIN দিতে পারবেন','"ফিঙ্গারপ্রিন্ট লক" চালু করলে আঙুলের ছাপেই খুলবে'],'data-open="settings"']];
+function help(){page('গাইড ও সাহায্য',`<button class="btn" data-open="tutorials">▶ ভিডিও টিউটোরিয়াল</button>${GUIDE.map(([t,steps,go])=>`<details><summary>${t}</summary><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol><button class="btn alt" ${go}>এখনই করে দেখুন</button></details>`).join('')}<button class="btn alt" data-act="wa">WhatsApp-এ সাহায্য চান</button>`)}
+const VIDEO_URL='https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/tutorials.json';
+const videoOk=v=>v&&typeof v.title==='string'&&/^https:\/\/(www\.youtube\.com|youtube\.com|youtu\.be)\//.test(v.url);
+function videoPage(){const l=(S.videos||[]).filter(videoOk);page('ভিডিও টিউটোরিয়াল',list(l.map(v=>`<a class="row" target="_blank" rel="noopener" href="${esc(v.url)}" style="text-decoration:none;color:inherit"><span class="ic">▶</span><span class="t">${esc(v.title)}</span></a>`),'ভিডিও শিগগিরই আসছে। ততদিন লেখা গাইড দেখুন।'))}
+function tutorials(){videoPage();fetch(VIDEO_URL,{cache:'no-store'}).then(r=>r.json()).then(l=>{if(!Array.isArray(l))return;S.videos=l.filter(videoOk);save(true);if($('page').style.display==='block'&&page.last==='ভিডিও টিউটোরিয়াল')videoPage()}).catch(()=>{})}
+function starter(){const steps=[['শুরুর টাকা লিখুন',ACC.some(a=>num(S.open[a])),'data-open="settings"'],['প্রথম আয় লিখুন',S.tx.some(t=>t.type==='income'),'data-new="income"'],['প্রথম খরচ লিখুন',S.tx.some(t=>t.type==='expense'),'data-new="expense"'],['Gmail ব্যাকআপ চালু করুন',!!S.gmail,'data-act="connect"']];
+ if(S.hideStart||steps.every(x=>x[1]))return '';
+ return `<div class="start"><h2>ধাপে ধাপে শুরু করুন <button data-act="hidestart" aria-label="বন্ধ করুন" style="float:right">✕</button></h2>${steps.map((x,i)=>`<button class="row" ${x[1]?'':x[2]}><span class="ic">${x[1]?'✓':bn(i+1)}</span><span class="t">${x[0]}</span><span>${x[1]?'':'›'}</span></button>`).join('')}</div>`}
 const NAV=[['home','হোম','home'],['book','খাতা','book'],['add','','plus'],['debt','ধার-দেনা','people'],['report','রিপোর্ট','chart']];
 function render(keep){const y=$('view').scrollTop;$('view').innerHTML=views[tab]();$('view').scrollTop=keep?y:0;
  $('nav').innerHTML=NAV.map(([k,l,i])=>k==='add'?`<button class="plus" data-open="choose" aria-label="নতুন এন্ট্রি"><span>${svg(I[i])}</span></button>`:`<button class="${tab===k?'on':''}" data-tab="${k}"><span>${svg(I[i])}</span>${l}</button>`).join('')}
@@ -358,18 +409,18 @@ function commit(){read();const a=Math.round(num(F.amt)),t=F.type,n=(F.person||''
  if(SIGN[t]<=0&&bal(F.acc,F.id)<a&&F.low!==F.acc+a){F.low=F.acc+a;return toast(`${F.acc}-এ আছে ${tk(bal(F.acc,F.id))}। তবুও লিখতে আবার সেভ চাপুন।`)}
  const x={id:F.id||Date.now(),type:t,amt:a,acc:F.acc,book:F.book,date:d,note:F.note};
  if(CATS[t])x.cat=F.cat;if(DEBT.includes(t))x.person=n;if(t==='transfer')x.to=F.to;if((t==='lend'||t==='borrow')&&F.due)x.due=F.due;
- S.tx=S.tx.filter(y=>y.id!==x.id).concat(x);save();close();render(true);toast('সেভ হয়েছে ✓')}
+ S.tx=S.tx.filter(y=>y.id!==x.id).concat(x);if(F.billId){const z=(S.bills||[]).find(y=>y.id===F.billId);if(z)z.paid=thisMonth()}save();close();render(true);toast('সেভ হয়েছে ✓');if(!F.id&&DEBT.includes(t))offerMessage(x)}
 function bazar(){const sel=S.list.filter(i=>i.done).reduce((s,i)=>s+i.price,0);
  page('বাজার ফর্দ',`<p class="mute">আগে জিনিস লিখুন। কেনা হলে দাম দিয়ে টিক দিন।</p><div class="two"><input id="item" placeholder="জিনিস ও পরিমাণ" aria-label="জিনিস"><input id="price" inputmode="decimal" placeholder="দাম (৳)" aria-label="দাম"></div><button class="btn alt" data-act="additem">ফর্দে যোগ করুন</button><h2>ফর্দ</h2>
  ${list(S.list.map((i,k)=>`<div class="row"><button class="chip ${i.done?'on':''}" data-tick="${k}" aria-label="কেনা হয়েছে">✓</button><span class="t">${esc(i.name)}</span><input data-price="${k}" inputmode="decimal" aria-label="দাম" style="width:90px" value="${bn(i.price||'')}" placeholder="দাম"><button data-drop="${k}" aria-label="বাদ দিন">✕</button></div>`),'ফর্দ খালি।')}
  <button class="btn" data-act="buy">টিক দেওয়া ${tk(sel)} খরচে লিখুন (নগদ)</button>`)}
 function settings(){page('সেটিংস',`<div class="list" style="margin-top:12px"><button class="row" data-open="profile"><span class="face ava" style="margin:0;width:48px;height:48px">${face()}</span><span class="t">${esc(S.name||'আপনার নাম')}<small>প্রোফাইল দেখুন ও বদলান</small></span><span>›</span></button></div>
- <button class="btn alt" data-open="manage">➕ খাত ও অ্যাকাউন্ট যোগ করুন</button><h2>শুরুতে কত টাকা ছিল</h2>${ACC.map((a,k)=>`<label for="o${k}">${a}</label><input id="o${k}" inputmode="decimal" value="${bn(S.open[a]||'')}" placeholder="০">`).join('')}
+ <button class="btn alt" data-open="manage">➕ খাত ও অ্যাকাউন্ট যোগ করুন</button><button class="btn alt" data-open="bills">🗓 প্রতি মাসের হিসাব</button><h2>শুরুতে কত টাকা ছিল</h2>${ACC.map((a,k)=>`<label for="o${k}">${a}</label><input id="o${k}" inputmode="decimal" value="${bn(S.open[a]||'')}" placeholder="০">`).join('')}
  <h2>মাসিক বাজেট</h2>${CATS.expense.map((c,k)=>`<label for="b${k}">${c}</label><input id="b${k}" inputmode="decimal" value="${bn(S.budget[c]||'')}" placeholder="সীমা নেই">`).join('')}
  <button class="btn" data-act="saveset">সেভ করুন</button>
  <h2>নিরাপত্তা</h2><button class="btn alt" data-act="newpin">PIN বদলান</button><button class="btn alt" data-act="finger">👆 ফিঙ্গারপ্রিন্ট লক: ${S.finger?'চালু':'বন্ধ'}</button><button class="btn alt" data-act="lock">এখনই লক করুন</button><button class="btn alt" data-act="exit">অ্যাপ থেকে বের হন</button>
  <h2>ব্যাকআপ</h2>${S.gmail?`<div class="card">${esc(S.gmail)}<div class="mute">শেষ ব্যাকআপ: ${S.backup||'হয়নি'}${(S.changed||0)>(S.saved||0)?' · নতুন হিসাব বাকি আছে':''}</div></div><button class="btn alt" data-act="backupnow">এখন ব্যাকআপ করুন</button><button class="btn alt" data-act="restoreask">Drive থেকে ফিরিয়ে আনুন</button>`:`<div class="card">Gmail যুক্ত করা নেই।<div class="mute">হিসাব এখন শুধু এই ফোনে আছে।</div></div><button class="btn alt" data-act="connect">Gmail যুক্ত করুন</button>`}
- <h2>অ্যাপ</h2><button class="btn alt" data-act="checkupdate">আপডেট দেখুন · সংস্করণ ${bn(APP_VERSION)}</button><h2>সাহায্য</h2><button class="btn alt" data-act="wa">WhatsApp-এ যোগাযোগ করুন</button>
+ <h2>অ্যাপ</h2><button class="btn alt" data-act="checkupdate">আপডেট দেখুন · সংস্করণ ${bn(APP_VERSION)}</button><h2>সাহায্য</h2><button class="btn alt" data-open="help">গাইড ও ভিডিও টিউটোরিয়াল</button><button class="btn alt" data-act="wa">WhatsApp-এ যোগাযোগ করুন</button>
  <button class="btn alt out" data-act="wipe">সব হিসাব মুছে ফেলুন</button>`)}
 
 /* lock and onboarding */
@@ -392,7 +443,7 @@ async function offerFinger(){if(!window.Native||S.finger||S.fingerAsked||!await 
  $('ask').innerHTML='<div><h3>👆 ফিঙ্গারপ্রিন্ট চালু করবেন?</h3><p>পরের বার আঙুলের ছাপ দিয়ে অ্যাপ খুলতে পারবেন। PIN-ও কাজ করবে।</p><button class="btn" data-act="fingeron">চালু করুন</button><button class="btn alt" data-act="exitno">এখন না</button></div>';$('ask').style.display='grid'}
 async function setFinger(on){if(on){if(!window.Native)return toast('শুধু Android অ্যাপে হয়');if(!await Native.hasFinger())return toast('ফোনের সেটিংসে আগে আঙুলের ছাপ যোগ করুন');if(!await scan())return toast('ছাপ মেলেনি, চালু হয়নি')}S.finger=on;S.fingerAsked=true;save(true);toast(on?'ফিঙ্গারপ্রিন্ট চালু হলো ✓':'ফিঙ্গারপ্রিন্ট বন্ধ হলো')}
 /* অ্যাক্টিভেশন: কোডটি অ্যাপে লেখা থাকে না, শুধু তার হ্যাশ থাকে */
-const APP_VERSION='1.1.0';let update=null;
+const APP_VERSION='1.2.0';let update=null;
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);return false};
 async function lookUpdate(manual){if(!window.Native){if(manual)toast('আপডেট শুধু Android অ্যাপে হয়');return}
  try{const u=await Native.checkUpdate();update=newer(u.version,APP_VERSION)?u:null;if(tab==='home'&&$('gate').style.display!=='block')render(true);if(manual)toast(update?'নতুন আপডেট এসেছে':'আপনার অ্যাপ হালনাগাদ আছে')}catch(e){if(manual)toast('আপডেট দেখা গেল না। ইন্টারনেট চালু আছে কিনা দেখুন')}}
@@ -407,7 +458,7 @@ function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='�
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.key)key(d.key);
  else if(d.tab){tab=d.tab;render()}
- else if(d.open){({choose,bazar,settings,profile,manage,alerts:alertsPage})[d.open]()}
+ else if(d.open){({choose,bazar,settings,profile,manage,bills,help,tutorials,alerts:alertsPage})[d.open]()}
  else if(d.new)start(d.new);
  else if(d.edit){const t=S.tx.find(t=>t.id==d.edit);start(t.type,Object.assign({},t))}
  else if(d.from){read();F.acc=d.from;entry()}
@@ -421,6 +472,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.filt){filt=d.filt;render(true)}
  else if(d.book){book=d.book;render(true)}
  else if(d.month){const x=new Date(month+'-15T00:00');x.setMonth(x.getMonth()+ +d.month);month=iso(x).slice(0,7);render(true)}
+ else if(d.for)start(d.for,{person:d.n});
+ else if(d.paybill){const x=(S.bills||[]).find(z=>z.id==d.paybill);if(x)start(x.type,{amt:String(x.amt),note:x.name,billId:x.id,cat:CATS[x.type].includes(x.name)?x.name:CATS[x.type].slice(-1)[0]})}
+ else if(d.dropbill){if(sure(b)){S.bills=S.bills.filter(z=>z.id!=d.dropbill);save();bills()}}
+ else if(d.billtype){bt_=d.billtype;bills()}
  else if(d.addx){if(addName(d.addx,$('new-'+d.addx).value))manage()}
  else if(d.rm)removeName(d.rm,d.n);
  else if(d.tick){S.list[d.tick].done=!S.list[d.tick].done;save();bazar()}
@@ -447,6 +502,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   case 'lock':close();pad('unlock');break;
   case 'forgot':changing=false;if(S.gmail&&window.Native)Native.signIn().then(m=>m===S.gmail?pad('set'):toast('যে Gmail যুক্ত ছিল সেটি দিয়ে সাইন ইন করুন'),()=>toast('সাইন ইন হয়নি'));else askCode('reset','PIN রিসেট');break;
   case 'wa':whatsapp();break;
+  case 'newperson':newPerson();break;
+  case 'saveperson':{const n=$('np').value.trim().slice(0,30);if(!n)return toast('নাম লিখুন');(S.people||(S.people={}))[n]=1;if($('nph').value.trim())(S.phones||(S.phones={}))[n]=$('nph').value.trim();save();render(true);personPage(n);break}
+  case 'statement':{const n=d.n,ph=(S.phones||{})[n];window.open(`https://wa.me/${ph?waNum(ph):''}?text=${encodeURIComponent(statement(n))}`,'_blank','noopener');break}
+  case 'savebill':{const n=$('bname').value.trim().slice(0,30),a=Math.round(num($('bamt').value)),dd=Math.round(num($('bday').value));if(!n||a<=0)return toast('নাম আর টাকা লিখুন');if(dd<1||dd>31)return toast('তারিখ ১ থেকে ৩১ এর মধ্যে দিন');(S.bills||(S.bills=[])).push({id:Date.now(),name:n,amt:a,day:dd,type:bt_});save();bills();render(true);break}
+  case 'hidestart':S.hideStart=true;save();render(true);break;
   case 'finger':setFinger(!S.finger).then(()=>{if($('page').style.display==='block')settings()});break;
   case 'fingeron':noAsk();setFinger(true);break;
   case 'touch':tryFinger();break;
@@ -467,6 +527,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='decimal'){const c=t.selectionStart;t.value=bn(t.value);t.setSelectionRange(c,c)}if(t.id==='q'){query=t.value;$('found').innerHTML=found()}
  else if(t.dataset.price!==undefined){S.list[t.dataset.price].price=num(t.value);save();const b=document.querySelector('[data-act="buy"]');b.textContent=`টিক দেওয়া ${tk(S.list.filter(i=>i.done).reduce((s,i)=>s+i.price,0))} খরচে লিখুন (নগদ)`}
  else if(F.type&&$('fx'))preview()});
+document.addEventListener('input',e=>{if(e.target.id==='pq'){pq=e.target.value;$('plist').innerHTML=peopleList()}});
+document.addEventListener('click',e=>{if(e.target.closest('a[data-act="msgdone"]'))setTimeout(noAsk,300)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='cph'){(S.phones||(S.phones={}))[t.dataset.who]=t.value;save()}if((t.id==='cph'||t.id==='msg')&&$('sms'))links()});
 document.addEventListener('change',e=>{const f=e.target.id==='photo'&&e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),m=Math.min(im.width,im.height);c.width=c.height=160;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);me().photo=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(im.src);save();render(true);profile()};im.onerror=()=>toast('ছবিটি খোলা গেল না');im.src=URL.createObjectURL(f)});
 document.addEventListener('change',e=>{if(e.target.type==='date'&&$('fx')){read();entry()}});
