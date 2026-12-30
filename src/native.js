@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
+import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 
 const WEB_CLIENT_ID = '760450168678-pbco0nqc07d9q19ivp1kvqk2n3vcjno4.apps.googleusercontent.com';
@@ -52,9 +53,24 @@ async function download() {
   return (await api(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).json();
 }
 
+const UPDATE_URL = 'https://raw.githubusercontent.com/contactmdariful/hisab-khata-update/main/version.json';
+
+async function checkUpdate() {
+  const r = await fetch(UPDATE_URL + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('আপডেট সার্ভার পাওয়া যায়নি');
+  return r.json();
+}
+
+async function applyUpdate(u) {
+  if (!u.url.startsWith('https://raw.githubusercontent.com/contactmdariful/hisab-khata-update/')) throw new Error('অচেনা ঠিকানা');
+  const bundle = await CapacitorUpdater.download({ url: u.url, version: u.version, checksum: u.checksum });
+  await CapacitorUpdater.set(bundle);
+}
+
 if (Capacitor.isNativePlatform()) {
+  CapacitorUpdater.notifyAppReady();
   window.Native = {
-    signIn, silentToken, upload, download,
+    signIn, silentToken, checkUpdate, applyUpdate, upload, download,
     exit: () => App.exitApp(),
     onBack: (fn) => App.addListener('backButton', fn),
   };
