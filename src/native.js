@@ -53,7 +53,7 @@ async function download() {
   return (await api(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).json();
 }
 
-const UPDATE_URL = 'https://raw.githubusercontent.com/contactmdariful/hisab-khata-update/main/version.json';
+const UPDATE_URL = 'https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/version.json';
 
 async function checkUpdate() {
   const r = await fetch(UPDATE_URL + '?t=' + Date.now(), { cache: 'no-store' });
@@ -62,7 +62,7 @@ async function checkUpdate() {
 }
 
 async function applyUpdate(u) {
-  if (!u.url.startsWith('https://raw.githubusercontent.com/contactmdariful/hisab-khata-update/')) throw new Error('অচেনা ঠিকানা');
+  if (!u.url.startsWith('https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/')) throw new Error('অচেনা ঠিকানা');
   const bundle = await CapacitorUpdater.download({ url: u.url, version: u.version, checksum: u.checksum });
   await CapacitorUpdater.set(bundle);
 }
