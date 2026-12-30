@@ -350,9 +350,9 @@ function key(k){if(Date.now()<until)return toast('৩০ সেকেন্ড �
 const unlock=()=>{$('gate').style.display='none';render()};
 /* অ্যাক্টিভেশন: কোডটি অ্যাপে লেখা থাকে না, শুধু তার হ্যাশ থাকে */
 const SUPPORT_WA='8801976362960';
-const CODE_HASH='67bd38e26996fdf43a845f430daada9b3bdc76588321e3a440e5644542e2688f';
+const CODE_HASH='e04ec3900a124f11d566cb9211b0a87177acf6df13563527ca54e3a0cf74e9b8';
 const askCode=(act,title)=>gate(`<h3>${title}</h3><input id="code" placeholder="অ্যাক্টিভেশন কোড লিখুন" aria-label="অ্যাক্টিভেশন কোড" autocomplete="off" autocapitalize="characters"><button class="btn" data-act="${act}">${act==='code'?'অ্যাক্টিভ করুন':'এগিয়ে যান'}</button><p style="margin-top:18px">কোড নেই?</p><button class="btn alt" data-act="wa">হোয়াটসঅ্যাপে যোগাযোগ করে অ্যাক্টিভেশন কোডটি নিন</button>`);
-async function okCode(){const v=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')===CODE_HASH}
+async function okCode(){const v=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(v),'PBKDF2',false,['deriveBits']),d=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('hisab-khata-v1'),iterations:600000},k,256);return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')===CODE_HASH}
 function whatsapp(){if(!SUPPORT_WA)return toast('WhatsApp নম্বর এখনও যুক্ত করা হয়নি');window.open(`https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent('আসসালামু আলাইকুম, আমি হিসাব খাতা অ্যাপের অ্যাক্টিভেশন কোড নিতে চাই।\nযে নম্বর থেকে অর্ডার করেছি: ')}`,'_blank','noopener')}
 let tm;function toast(m){$('toast').textContent=m;$('toast').style.display='block';clearTimeout(tm);tm=setTimeout(()=>$('toast').style.display='none',3200)}
 function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='নিশ্চিত? আবার চাপুন';return false}
