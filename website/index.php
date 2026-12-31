@@ -59,6 +59,55 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 <style>.feat{text-align:left;padding:16px 20px;border-radius:18px;border:2px solid #f0e0e3;background:#fff;color:#2a0f17;font:inherit;cursor:pointer}.feat[aria-pressed=true]{border-color:#8a1030;background:#f9e7eb}</style>
+<style>
+.ticker{position:relative;z-index:2;order:3;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#ffcb52,#f9bb3a 50%,#eea61c);border-top:3px solid #ffe09a;box-shadow:0 10px 26px #3d051455;padding:11px 0}
+.ticker .run{display:inline-flex}
+.tag{display:inline-flex;align-items:center;gap:8px;margin-right:12px;padding:6px 18px 6px 7px;border-radius:99px;background:#3d0514;color:#fff;font-weight:600;font-size:16px}
+.tag i{width:28px;height:28px;border-radius:50%;background:#f9bb3a;color:#3d0514;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.badges{margin:24px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.badges li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ffffff17;border:1px solid #ffffff2b;font-size:15px;line-height:1.4;font-weight:500;color:#fff;text-align:left}
+.badges svg{flex:none;width:34px;height:34px;padding:7px;box-sizing:border-box;border-radius:10px;background:#f9bb3a;fill:none;stroke:#3d0514;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shotframe{box-sizing:border-box;width:290px;padding:10px;border-radius:44px;background:#14060a;box-shadow:0 30px 60px #8a103040}
+.shotframe img{display:block;width:100%;aspect-ratio:270/554;object-fit:cover;object-position:top;border-radius:36px}
+@media (max-width:760px){
+.herotext{padding:24px 16px 4px!important;text-align:center}
+.herocopy{max-width:none!important;margin:0 auto}
+.herocopy h1{font-size:clamp(32px,10vw,46px)!important}
+.herocopy h1+p{font-size:17px!important;margin:12px 0 20px!important}
+.cta{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+.cta a{display:flex;align-items:center;justify-content:center;padding:13px 6px!important;font-size:16px!important;border-radius:14px!important;font-weight:600}
+.badges{margin-top:16px;gap:8px}
+.badges li{padding:8px;gap:8px;font-size:14px}
+.heroimg{margin-top:0!important;aspect-ratio:5/4!important}
+ol li.reveal{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;text-align:left!important;padding:10px 16px!important;font-size:14px;line-height:1.5}
+ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>strong{font-size:16px}
+#guarantee,#checkout>div>div:first-child{text-align:center}
+#guarantee>div{gap:14px!important;padding-top:32px!important;padding-bottom:32px!important}
+#guarantee>div>div:first-child{zoom:.64;margin:0 auto}
+#checkout ul{display:inline-block!important;text-align:left;margin-top:8px!important}
+.dock{transition:transform .25s}.dock.away{transform:translateY(110%)}
+.pains{grid-template-columns:1fr 1fr!important;gap:10px!important;text-align:center!important}
+.pains>div{padding:14px 12px!important;border-radius:16px!important;font-size:14px;line-height:1.55}
+.pains h3{font-size:18px!important;line-height:1.35}
+.who{grid-template-columns:1fr!important;gap:12px!important}
+.person{display:grid;grid-template-columns:112px 1fr;column-gap:14px;align-items:center;text-align:left!important;padding:10px!important;border-radius:20px!important}
+.person img{grid-row:span 2;border-radius:14px!important}
+.person h3{margin:0!important;font-size:21px!important;align-self:end}
+.person p{font-size:14px;line-height:1.55;align-self:start}
+.demo{gap:18px!important;justify-content:center}
+.featlist{flex:1 1 100%!important;display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+.feat{padding:9px 6px!important;text-align:center!important;border-radius:14px!important}
+.feat span:first-child{font-size:16px!important}
+.feat span+span{display:none!important}
+.demo>div:last-child{flex:1 1 100%!important}
+.shotframe{width:240px;border-radius:36px;padding:8px}
+.shotframe img{border-radius:29px}
+.extras{grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:22px!important}
+.extras>div{padding:12px!important;font-size:14px;line-height:1.5}
+.tag{font-size:15px}
+}
+</style>
 <?= tracking_head() ?>
 </head>
 <body>
@@ -84,26 +133,20 @@ a{color:#8a1030}a:hover{color:#5c0a20}
       <p style="margin: 0 0 16px; display: inline-block; padding: 6px 16px; border-radius: 99px; background: #ffffff1f; font-size: 15px">বাংলায় টাকার হিসাব রাখার অ্যান্ড্রয়েড অ্যাপ</p>
       <h1 class="h" style="margin: 0; font-size: clamp(38px, 6vw, 68px); line-height: 1.2; font-weight: 800"><?= e(setting('hero_title')) ?> <span style="color: #f9bb3a"><?= e(setting('hero_mark')) ?></span></h1>
       <p style="margin: 20px 0 28px; font-size: 20px; color: #f7dde3; max-width: 540px"><?= e(setting('hero_text')) ?></p>
-      <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+      <div class="cta">
         <a class="btn pulse" href="#checkout" style="padding: 16px 32px; border-radius: 16px; background: #f9bb3a; color: #3d0514; font-weight: 600; font-size: 20px; text-decoration: none">অর্ডার করুন — ৳<?= $pr['price'] ?></a>
         <a class="btn" href="#features" style="padding: 16px 26px; border-radius: 16px; border: 1px solid #ffffff66; color: #fff; text-decoration: none">অ্যাপটি দেখুন</a>
       </div>
-      <ul style="margin: 26px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; color: #f7dde3; font-size: 16px">
-        <li>✓ একবার কিনে আজীবন</li><li>✓ কোনো বিজ্ঞাপন নেই</li><li>✓ ফ্রি আপডেট</li><li>✓ ৭ দিনের মানি-ব্যাক গ্যারান্টি</li>
-      </ul>
+      <ul class="badges"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.3-5.5 4z"/></svg><span>একবার কিনে আজীবন</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.7 5.7l12.6 12.6"/></svg><span>কোনো বিজ্ঞাপন নেই</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></svg><span>ফ্রি আপডেট</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.800-7-5.400-7-10V6zM9 12l2 2 4-4"/></svg><span>৭ দিনের মানি-ব্যাক গ্যারান্টি</span></li></ul>
     </div>
   </div>
+  <div class="ticker" aria-label="অ্যাপের ফিচার"><div class="run"><span class="tag"><i aria-hidden="true">৳</i>আয়-খরচ</span><span class="tag"><i aria-hidden="true">⇄</i>ধার-দেনা</span><span class="tag"><i aria-hidden="true">✓</i>বাজার ফর্দ</span><span class="tag"><i aria-hidden="true">▤</i>মাসিক বিল</span><span class="tag"><i aria-hidden="true">◎</i>সঞ্চয়</span><span class="tag"><i aria-hidden="true">%</i>কিস্তি</span><span class="tag"><i aria-hidden="true">☪</i>যাকাত</span><span class="tag"><i aria-hidden="true">▥</i>রিপোর্ট</span><span class="tag"><i aria-hidden="true">↓</i>PDF</span><span class="tag"><i aria-hidden="true">▦</i>Excel</span><span class="tag"><i aria-hidden="true">●</i>PIN লক</span><span class="tag"><i aria-hidden="true">☁</i>Drive ব্যাকআপ</span><span aria-hidden="true" style="display:contents"><span class="tag"><i aria-hidden="true">৳</i>আয়-খরচ</span><span class="tag"><i aria-hidden="true">⇄</i>ধার-দেনা</span><span class="tag"><i aria-hidden="true">✓</i>বাজার ফর্দ</span><span class="tag"><i aria-hidden="true">▤</i>মাসিক বিল</span><span class="tag"><i aria-hidden="true">◎</i>সঞ্চয়</span><span class="tag"><i aria-hidden="true">%</i>কিস্তি</span><span class="tag"><i aria-hidden="true">☪</i>যাকাত</span><span class="tag"><i aria-hidden="true">▥</i>রিপোর্ট</span><span class="tag"><i aria-hidden="true">↓</i>PDF</span><span class="tag"><i aria-hidden="true">▦</i>Excel</span><span class="tag"><i aria-hidden="true">●</i>PIN লক</span><span class="tag"><i aria-hidden="true">☁</i>Drive ব্যাকআপ</span></span></div></div>
 </section>
 
-<div aria-label="অ্যাপের ফিচার" style="position: relative; height: 210px; overflow: hidden; background: #fbf6f4">
-  <div style="position: absolute; left: -5%; width: 110%; top: 62px; transform: rotate(-3deg); background: #f9bb3a; padding: 14px 0; white-space: nowrap; box-shadow: 0 10px 24px #3d051430"><div class="run" style="display: inline-block"><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">৳</span>আয়-খরচ</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">⇄</span>ধার-দেনা</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">✓</span>বাজার ফর্দ</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">▤</span>মাসিক বিল</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">◎</span>সঞ্চয়</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">%</span>কিস্তি</span><span aria-hidden="true"><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">৳</span>আয়-খরচ</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">⇄</span>ধার-দেনা</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">✓</span>বাজার ফর্দ</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">▤</span>মাসিক বিল</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">◎</span>সঞ্চয়</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #ffffff; color: #8a1030; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #8a1030; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">%</span>কিস্তি</span></span></div></div>
-  <div style="position: absolute; left: -5%; width: 110%; top: 74px; transform: rotate(3deg); background: #8a1030; padding: 14px 0; white-space: nowrap; box-shadow: 0 10px 24px #3d051440"><div class="rev" style="display: inline-block"><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">☪</span>যাকাত</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">▥</span>রিপোর্ট</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">↓</span>PDF</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">▦</span>Excel</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">●</span>PIN লক</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">☁</span>Drive ব্যাকআপ</span><span aria-hidden="true"><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">☪</span>যাকাত</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">▥</span>রিপোর্ট</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">↓</span>PDF</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">▦</span>Excel</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">●</span>PIN লক</span><span style="display: inline-flex; align-items: center; gap: 10px; margin-right: 16px; padding: 10px 22px; border-radius: 99px; background: #fdf0d2; color: #3d0514; font-weight: 600; box-shadow: 0 6px 16px #0003"><span style="width: 30px; height: 30px; border-radius: 50%; background: #3d0514; color: #fdf0d2; display: inline-flex; align-items: center; justify-content: center; font-size: 15px">☁</span>Drive ব্যাকআপ</span></span></div></div>
-</div>
-
-<section style="max-width: 1120px; margin: 0 auto; padding: 80px 20px; text-align: center">
+<section style="max-width: 1120px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 20px; text-align: center">
   <h2 class="h" style="margin: 0 0 10px; font-size: clamp(30px, 4vw, 44px); line-height: 1.25">চেনা লাগছে?</h2>
   <p style="margin: 0 0 36px; color: #6f5a60">আয় কম নয়, তবু হিসাব মেলে না।</p>
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; text-align: left">
+  <div class="pains" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; text-align: left">
     <div class="reveal" style="background: #fff; border-radius: 22px; padding: 26px; border: 1px solid #f0e0e3"><h3 class="h" style="margin: 0 0 8px; font-size: 24px; color: #c4312f">ছোট খরচ ভুলে যাই</h3><p style="margin: 0">চা-নাস্তা, রিকশা, রিচার্জ। দিনশেষে মনে থাকে না, মাসশেষে পকেট খালি।</p></div>
     <div class="reveal" style="background: #fff; border-radius: 22px; padding: 26px; border: 1px solid #f0e0e3"><h3 class="h" style="margin: 0 0 8px; font-size: 24px; color: #c4312f">ধার-দেনা গুলিয়ে যায়</h3><p style="margin: 0">কে কত পাবে, কাকে কত দিয়েছি। চাইতেও সংকোচ, ভুললে লোকসান।</p></div>
     <div class="reveal" style="background: #fff; border-radius: 22px; padding: 26px; border: 1px solid #f0e0e3"><h3 class="h" style="margin: 0 0 8px; font-size: 24px; color: #c4312f">খাতা হারায় বা ছেঁড়ে</h3><p style="margin: 0">কাগজ, নোটপ্যাড, Excel এক এক জায়গায়। দরকারের সময় খুঁজে পাওয়া যায় না।</p></div>
@@ -122,28 +165,28 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 </section>
 
 <section class="soft">
-  <div style="max-width: 1120px; margin: 0 auto; padding: 80px 20px; text-align: center">
+  <div style="max-width: 1120px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 20px; text-align: center">
     <h2 class="h" style="margin: 0 0 36px; font-size: clamp(30px, 4vw, 44px); line-height: 1.25">যাদের জন্য <span style="color: #8a1030">হিসাব খাতা</span></h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px"><div class="lift reveal" style="background: #fff; border-radius: 28px; padding: 14px 14px 24px; text-align: center; box-shadow: 0 14px 36px #8a103014"><img src="/assets/img/office.jpg" alt="ফোন হাতে হাসিমুখে একজন চাকরিজীবী" style="display: block; width: 100%; height: auto; aspect-ratio: 1/1; object-fit: cover; border-radius: 20px"><h3 class="h" style="margin: 12px 0 6px; font-size: 26px; color: #8a1030">চাকরিজীবী</h3><p style="margin: 0">বেতন আসে, মাসের মাঝেই টান পড়ে? প্রতিটি খরচ চোখের সামনে রাখুন।</p></div><div class="lift reveal" style="background: #fff; border-radius: 28px; padding: 14px 14px 24px; text-align: center; box-shadow: 0 14px 36px #8a103014"><img src="/assets/img/homemaker.jpg" alt="ফোন হাতে হাসিমুখে একজন গৃহিণী" style="display: block; width: 100%; height: auto; aspect-ratio: 1/1; object-fit: cover; border-radius: 20px"><h3 class="h" style="margin: 12px 0 6px; font-size: 26px; color: #8a1030">গৃহিণী</h3><p style="margin: 0">বাজারের ফর্দ আর সংসার খরচ এক জায়গায়। হিসাব দিতে আর আন্দাজ লাগবে না।</p></div><div class="lift reveal" style="background: #fff; border-radius: 28px; padding: 14px 14px 24px; text-align: center; box-shadow: 0 14px 36px #8a103014"><img src="/assets/img/shopkeeper.jpg" alt="ফোন হাতে হাসিমুখে একজন ব্যবসায়ী" style="display: block; width: 100%; height: auto; aspect-ratio: 1/1; object-fit: cover; border-radius: 20px"><h3 class="h" style="margin: 12px 0 6px; font-size: 26px; color: #8a1030">ব্যবসায়ী</h3><p style="margin: 0">কার কাছে কত পাওনা লিখে রাখুন, আর WhatsApp-এ তাগাদা পাঠান।</p></div></div>
+    <div class="who" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px"><div class="lift reveal person" style="background: #fff; border-radius: 28px; padding: 14px 14px 24px; text-align: center; box-shadow: 0 14px 36px #8a103014"><img src="/assets/img/office.jpg" alt="ফোন হাতে হাসিমুখে একজন চাকরিজীবী" style="display: block; width: 100%; height: auto; aspect-ratio: 1/1; object-fit: cover; border-radius: 20px"><h3 class="h" style="margin: 12px 0 6px; font-size: 26px; color: #8a1030">চাকরিজীবী</h3><p style="margin: 0">বেতন আসে, মাসের মাঝেই টান পড়ে? প্রতিটি খরচ চোখের সামনে রাখুন।</p></div><div class="lift reveal person" style="background: #fff; border-radius: 28px; padding: 14px 14px 24px; text-align: center; box-shadow: 0 14px 36px #8a103014"><img src="/assets/img/homemaker.jpg" alt="ফোন হাতে হাসিমুখে একজন গৃহিণী" style="display: block; width: 100%; height: auto; aspect-ratio: 1/1; object-fit: cover; border-radius: 20px"><h3 class="h" style="margin: 12px 0 6px; font-size: 26px; color: #8a1030">গৃহিণী</h3><p style="margin: 0">বাজারের ফর্দ আর সংসার খরচ এক জায়গায়। হিসাব দিতে আর আন্দাজ লাগবে না।</p></div><div class="lift reveal person" style="background: #fff; border-radius: 28px; padding: 14px 14px 24px; text-align: center; box-shadow: 0 14px 36px #8a103014"><img src="/assets/img/shopkeeper.jpg" alt="ফোন হাতে হাসিমুখে একজন ব্যবসায়ী" style="display: block; width: 100%; height: auto; aspect-ratio: 1/1; object-fit: cover; border-radius: 20px"><h3 class="h" style="margin: 12px 0 6px; font-size: 26px; color: #8a1030">ব্যবসায়ী</h3><p style="margin: 0">কার কাছে কত পাওনা লিখে রাখুন, আর WhatsApp-এ তাগাদা পাঠান।</p></div></div>
     <p style="margin: 40px 0 0"><a class="btn" href="#checkout" style="display: inline-block; padding: 16px 30px; border-radius: 14px; background: #8a1030; color: #fff; text-decoration: none; font-weight: 600">অ্যাপটি ব্যবহার শুরু করুন</a></p>
   </div>
 </section>
 
 <section id="features" style="background: #fff">
-  <div style="max-width: 1120px; margin: 0 auto; padding: 80px 20px">
+  <div style="max-width: 1120px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 20px">
     <h2 class="h" style="margin: 0 0 8px; text-align: center; font-size: clamp(30px, 4vw, 44px); line-height: 1.25">নিজে চেপে দেখুন, অ্যাপটি কী করে</h2>
     <p style="margin: 0 0 36px; text-align: center; color: #6f5a60">একটি বিষয়ে চাপ দিন, ফোনের স্ক্রিন বদলে যাবে।</p>
-    <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
-      <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+    <div class="demo" style="display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
+      <div class="featlist" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
         <?php foreach ($features as $i => $f): ?><button type="button" class="feat" data-shot="/assets/img/<?= $f[2] ?>" aria-pressed="<?= $i ? 'false' : 'true' ?>"><span class="h" style="display: block; font-size: 22px; font-weight: 700"><?= $f[0] ?></span><span style="display: block; color: #6f5a60; font-size: 16px"><?= $f[1] ?></span></button><?php endforeach ?>
       </div>
       <div style="flex: 1 1 300px; display: flex; justify-content: center">
-        <div style="width: 290px; padding: 10px; border-radius: 44px; background: #14060a; box-shadow: 0 30px 60px #8a103040">
-          <img id="shot" src="/assets/img/receipt.jpg" alt="অ্যাপের স্ক্রিন" style="display: block; width: 270px; height: 554px; object-fit: cover; object-position: top; border-radius: 36px">
+        <div class="shotframe">
+          <img id="shot" src="/assets/img/receipt.jpg" alt="অ্যাপের স্ক্রিন">
         </div>
       </div>
     </div>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 48px">
+    <div class="extras" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 32px">
       <div class="lift" style="padding: 20px; border-radius: 18px; background: #f9e7eb"><strong>বিল ও কিস্তির রিমাইন্ডার</strong><br>তারিখ এলে মনে করিয়ে দেয়।</div>
       <div class="lift" style="padding: 20px; border-radius: 18px; background: #f9e7eb"><strong>যাকাতের হিসাব</strong><br>সম্পদ লিখলেই হিসাব বের হয়।</div>
       <div class="lift" style="padding: 20px; border-radius: 18px; background: #f9e7eb"><strong>রসিদের ছবি</strong><br>খরচের সাথে ছবি রাখুন।</div>
@@ -156,7 +199,7 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 </section>
 
 <section style="background: #3d0514; color: #fff">
-  <div style="max-width: 1120px; margin: 0 auto; padding: 80px 20px; text-align: center">
+  <div style="max-width: 1120px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 20px; text-align: center">
     <h2 class="h" style="margin: 0 0 12px; font-size: clamp(30px, 4vw, 44px); line-height: 1.25">আপনার হিসাব <span style="color: #f9bb3a">আপনারই</span></h2>
     <p style="margin: 0 auto 40px; max-width: 640px; color: #f7dde3">আমাদের কোনো সার্ভারে আপনার হিসাব যায় না। হিসাব থাকে আপনার ফোনে, আর ব্যাকআপ আপনার নিজের Gmail-এর Google Drive-এ।</p>
     <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; text-align: left">
@@ -167,7 +210,7 @@ a{color:#8a1030}a:hover{color:#5c0a20}
   </div>
 </section>
 
-<section style="max-width: 1120px; margin: 0 auto; padding: 80px 20px">
+<section style="max-width: 1120px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 20px">
   <h2 class="h" style="margin: 0 0 28px; text-align: center; font-size: clamp(30px, 4vw, 44px); line-height: 1.25">কেন হিসাব খাতা?</h2>
   <div style="overflow-x: auto">
     <table style="width: 100%; border-collapse: collapse; background: #fff; border-radius: 18px; overflow: hidden; text-align: center">
@@ -219,7 +262,7 @@ a{color:#8a1030}a:hover{color:#5c0a20}
   </div>
 </section>
 
-<section id="faq" style="max-width: 820px; margin: 0 auto; padding: 80px 20px">
+<section id="faq" style="max-width: 820px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 20px">
   <h2 class="h" style="margin: 0 0 24px; text-align: center; font-size: clamp(30px, 4vw, 44px); line-height: 1.25">প্রশ্নোত্তর</h2>
   <details style="background: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px"><summary style="cursor: pointer; font-weight: 600">প্রতি মাসে টাকা দিতে হবে?</summary><p>না। একবার কিনলেই আজীবন।</p></details>
   <details style="background: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px"><summary style="cursor: pointer; font-weight: 600">টাকা ফেরত কিভাবে পাব?</summary><p>কেনার ৭ দিনের মধ্যে অর্ডার নম্বরসহ <a href="https://wa.me/88<?= e(setting('whatsapp')) ?>">WhatsApp</a>-এ জানান।</p></details>
@@ -241,6 +284,7 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 </div>
 </div>
 <script>
+(function(){var d=document.querySelector('.dock');function t(){d.classList.toggle('away',scrollY<420)}addEventListener('scroll',t,{passive:true});t()})();
 document.querySelectorAll('.feat').forEach(function(b){b.addEventListener('click',function(){
   document.querySelectorAll('.feat').forEach(function(x){x.setAttribute('aria-pressed','false')});
   b.setAttribute('aria-pressed','true');document.getElementById('shot').src=b.dataset.shot;});});
