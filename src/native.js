@@ -49,7 +49,8 @@ async function write(name, data, old) {
   const meta = old ? {} : { name, parents: ['appDataFolder'] };
   body.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
   body.append('file', new Blob([JSON.stringify(data)], { type: 'application/json' }));
-  await api(`https://www.googleapis.com/upload/drive/v3/files${old ? '/' + old.id : ''}?uploadType=multipart`, { method: old ? 'PATCH' : 'POST', body });
+  const r = await api(`https://www.googleapis.com/upload/drive/v3/files${old ? '/' + old.id : ''}?uploadType=multipart&fields=id,modifiedTime`, { method: old ? 'PATCH' : 'POST', body });
+  return r.json();
 }
 
 // মূল ব্যাকআপ বদলানোর আগে পুরনো কপি আলাদা রাখা হয়
@@ -83,6 +84,7 @@ async function versions() {
 }
 
 const putFile = async (name, data) => write(name, data, await find(name));
+const stat = async (name) => (await find(name)) || null;
 const getFile = async (name) => { const f = await find(name); return f ? read(f) : null; };
 
 const UPDATE_URL = 'https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/version.json';
@@ -123,8 +125,60 @@ async function setNight(on) {
 if (Capacitor.isNativePlatform()) {
   CapacitorUpdater.notifyAppReady();
   window.Native = {
-    signIn, silentToken, checkUpdate, applyUpdate, shareFile, setNight, hasFinger, checkFinger, upload, download, versions, putFile, getFile,
+    signIn, silentToken, checkUpdate, applyUpdate, shareFile, setNight, hasFinger, checkFinger, upload, download, versions, putFile, getFile, stat,
     exit: () => App.exitApp(),
     onBack: (fn) => App.addListener('backButton', fn),
+  };
+}
+
+// কম্পিউটার বা ব্রাউজার: Google-এর পপআপ দিয়ে সাইন ইন, একই Drive ফোল্ডার
+const KEEP = 'khata-token';
+
+function loadGoogle() {
+  if (document.getElementById('gsi')) return;
+  const el = document.createElement('script');
+  el.id = 'gsi';
+  el.src = 'https://accounts.google.com/gsi/client';
+  el.async = true;
+  el.onerror = () => el.remove();
+  document.head.appendChild(el);
+}
+
+function webToken() {
+  try {
+    const t = JSON.parse(localStorage.getItem(KEEP));
+    token = t && t.until > Date.now() + 60000 ? t.value : '';
+  } catch (e) { token = ''; }
+  return token;
+}
+
+function webSignIn(hint) {
+  return new Promise((ok, no) => {
+    const g = window.google?.accounts?.oauth2;
+    if (!g) { loadGoogle(); return no(new Error('ইন্টারনেট দেখে আবার চাপুন')); }
+    g.initTokenClient({
+      client_id: WEB_CLIENT_ID,
+      scope: SCOPES[0] + ' https://www.googleapis.com/auth/userinfo.email',
+      login_hint: hint || '',
+      callback: async (r) => {
+        if (r.error || !g.hasGrantedAllScopes(r, SCOPES[0])) return no(new Error('Drive অনুমতি পাওয়া যায়নি। টিক দিয়ে অনুমতি দিন'));
+        try {
+          token = r.access_token;
+          const me = await (await api('https://www.googleapis.com/oauth2/v3/userinfo')).json();
+          if (hint && me.email !== hint) { token = ''; return no(new Error(hint + ' দিয়ে সাইন ইন করুন')); }
+          localStorage.setItem(KEEP, JSON.stringify({ value: token, until: Date.now() + r.expires_in * 1000 }));
+          ok(me.email || '');
+        } catch (e) { no(e); }
+      },
+      error_callback: () => no(new Error('সাইন ইন জানালা বন্ধ হয়েছে বা আটকানো হয়েছে')),
+    }).requestAccessToken();
+  });
+}
+
+if (!Capacitor.isNativePlatform() && /^https?:$/.test(location.protocol)) {
+  loadGoogle();
+  window.Native = {
+    web: true, signIn: webSignIn, silentToken: async () => webToken(), signOut: () => { token = ''; localStorage.removeItem(KEEP); },
+    hasFinger: async () => false, upload, download, versions, putFile, getFile, stat,
   };
 }

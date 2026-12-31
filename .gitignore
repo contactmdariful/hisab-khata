@@ -3,3 +3,4 @@ node_modules/
 *.keystore
 *.apk
 www/native.bundle.js
+dist/
