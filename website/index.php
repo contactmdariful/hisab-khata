@@ -64,6 +64,7 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 .ticker .run{display:inline-flex}
 .tag{display:inline-flex;align-items:center;gap:8px;margin-right:12px;padding:6px 18px 6px 7px;border-radius:99px;background:#3d0514;color:#fff;font-weight:600;font-size:16px}
 .tag i{width:28px;height:28px;border-radius:50%;background:#f9bb3a;color:#3d0514;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.offer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 16px}.offer em{font-style:normal;font-size:14px;font-weight:600;padding:3px 12px;border-radius:99px;border:1px dashed #f9bb3a;color:#f9bb3a}.offer s{font-size:24px;color:#d3a7b1;text-decoration-thickness:2px}.offer strong{font-family:'Anek Bangla',sans-serif;font-size:44px;line-height:1.1;color:#f9bb3a}.offer span{font-size:14px;font-weight:600;padding:3px 10px;border-radius:8px;background:#157a4e;color:#fff}
 .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .badges{margin:24px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .badges li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ffffff17;border:1px solid #ffffff2b;font-size:15px;line-height:1.4;font-weight:500;color:#fff;text-align:left}
@@ -75,6 +76,7 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 .herocopy{max-width:none!important;margin:0 auto}
 .herocopy h1{font-size:clamp(32px,10vw,46px)!important}
 .herocopy h1+p{font-size:17px!important;margin:12px 0 20px!important}
+.offer{justify-content:center;gap:10px;margin-bottom:14px}.offer em{flex-basis:100%;max-width:max-content;margin:0 auto;order:-1}.offer strong{font-size:38px}
 .cta{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
 .cta a{display:flex;align-items:center;justify-content:center;padding:13px 6px!important;font-size:16px!important;border-radius:14px!important;font-weight:600}
 .badges{margin-top:16px;gap:8px}
@@ -133,8 +135,9 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
       <p style="margin: 0 0 16px; display: inline-block; padding: 6px 16px; border-radius: 99px; background: #ffffff1f; font-size: 15px">বাংলায় টাকার হিসাব রাখার অ্যান্ড্রয়েড অ্যাপ</p>
       <h1 class="h" style="margin: 0; font-size: clamp(38px, 6vw, 68px); line-height: 1.2; font-weight: 800"><?= e(setting('hero_title')) ?> <span style="color: #f9bb3a"><?= e(setting('hero_mark')) ?></span></h1>
       <p style="margin: 20px 0 28px; font-size: 20px; color: #f7dde3; max-width: 540px"><?= e(setting('hero_text')) ?></p>
+      <?php if ($pr['regular']): ?><p class="offer"><?php if ($pr['title']): ?><em><?= e($pr['title']) ?></em><?php endif ?><s>৳<?= $pr['regular'] ?></s><strong>৳<?= $pr['price'] ?></strong><span>৳<?= $pr['regular'] - $pr['price'] ?> সাশ্রয়</span></p><?php endif ?>
       <div class="cta">
-        <a class="btn pulse" href="#checkout" style="padding: 16px 32px; border-radius: 16px; background: #f9bb3a; color: #3d0514; font-weight: 600; font-size: 20px; text-decoration: none">অর্ডার করুন — ৳<?= $pr['price'] ?></a>
+        <a class="btn pulse" href="#checkout" style="padding: 16px 32px; border-radius: 16px; background: #f9bb3a; color: #3d0514; font-weight: 600; font-size: 20px; text-decoration: none">অফারে অর্ডার করুন</a>
         <a class="btn" href="#features" style="padding: 16px 26px; border-radius: 16px; border: 1px solid #ffffff66; color: #fff; text-decoration: none">অ্যাপটি দেখুন</a>
       </div>
       <ul class="badges"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.3-5.5 4z"/></svg><span>একবার কিনে আজীবন</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.7 5.7l12.6 12.6"/></svg><span>কোনো বিজ্ঞাপন নেই</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></svg><span>ফ্রি আপডেট</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.800-7-5.400-7-10V6zM9 12l2 2 4-4"/></svg><span>৭ দিনের মানি-ব্যাক গ্যারান্টি</span></li></ul>
@@ -279,7 +282,7 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
 </footer>
 
 <div class="dock" style="position: sticky; bottom: 0; z-index: 5; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 16px; background: #fff; border-top: 1px solid #f0e0e3">
-  <span class="h" style="font-size: 26px; font-weight: 800; color: #8a1030">৳<?= $pr['price'] ?></span>
+  <span class="h" style="font-size: 26px; font-weight: 800; color: #8a1030"><?php if ($pr['regular']): ?><s style="font-size:.65em;color:#8c7a80;margin-right:8px">৳<?= $pr['regular'] ?></s><?php endif ?>৳<?= $pr['price'] ?></span>
   <a href="#checkout" style="padding: 12px 26px; border-radius: 12px; background: #8a1030; color: #fff; text-decoration: none; font-weight: 600">অর্ডার করুন</a>
 </div>
 </div>
