@@ -1,6 +1,6 @@
 {
- "version": "1.8.0",
- "notes": "নতুন ব্যবহারকারীদের জন্য 7 দিনের ফ্রি ট্রায়াল",
- "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.8.0.zip",
- "checksum": "16a2e9305874f8a67065c4553037e1ec447f76f0ff55572bf04836054ce609c5"
+ "version": "1.9.0",
+ "notes": "Drive-এর সাথে সিঙ্ক উন্নত করা হয়েছে",
+ "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.9.0.zip",
+ "checksum": "f5d053b03a63a29a32e0b2929820e2dc640328d48c8d5fc7264dd07f33d9fe49"
 }
