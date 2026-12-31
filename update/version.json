@@ -1,6 +1,6 @@
 {
- "version": "1.7.0",
- "notes": "ডাটা আরও নিরাপদ, PIN রিকভারি কোড, বাজারের দাম ভাগ করে পরিশোধ, সঞ্চয়, কিস্তি, যাকাত, রসিদের ছবি, ফিল্টার, লেখার সাইজ ও হালকা লেখা",
- "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.7.0.zip",
- "checksum": "b9162389a351e03ad1c618efd6eac6b861c30dd50961844f5d529e75aac429c1"
+ "version": "1.8.0",
+ "notes": "নতুন ব্যবহারকারীদের জন্য 7 দিনের ফ্রি ট্রায়াল",
+ "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.8.0.zip",
+ "checksum": "16a2e9305874f8a67065c4553037e1ec447f76f0ff55572bf04836054ce609c5"
 }
