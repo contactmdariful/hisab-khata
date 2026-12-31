@@ -51,6 +51,8 @@ function schema(PDO $pdo): void {
         "coupons (code VARCHAR(40) PRIMARY KEY, kind VARCHAR(8), value INT, active INT, expires_at DATE, max_uses INT)",
         "otps (id $id, email VARCHAR(190), code VARCHAR(255), tries INT DEFAULT 0, expires_at DATETIME, created_at DATETIME, ip VARCHAR(45))",
         "throttle (id $id, k VARCHAR(120), at DATETIME)",
+        "events (id $id, name VARCHAR(40), channel VARCHAR(10), ok INT, note VARCHAR(300), at DATETIME)",
+        "refund_requests (id $id, order_id INT, reason VARCHAR(600), status VARCHAR(12), created_at DATETIME)",
     ] as $t) $pdo->exec("CREATE TABLE IF NOT EXISTS $t$end");
 }
 
@@ -181,3 +183,10 @@ require_once __DIR__ . '/mail.php';
 require_once __DIR__ . '/track.php';
 require_once __DIR__ . '/gateways.php';
 require_once __DIR__ . '/view.php';
+
+const SCHEMA_V = '2';
+if ($CFG !== null && basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'install.php') {
+    try { $v = setting('schema_v'); if ($v !== SCHEMA_V) { schema(db()); save_setting('schema_v', SCHEMA_V); } }
+    catch (Throwable $ex) { error_log('hisab schema: ' . $ex->getMessage()); }
+    capture_source();
+}

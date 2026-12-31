@@ -17,8 +17,8 @@ $features = [
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>হিসাব খাতা | বাংলায় টাকার হিসাব রাখার অ্যান্ড্রয়েড অ্যাপ</title>
-<meta name="description" content="আয়, খরচ, ধার-দেনা আর বাজারের হিসাব এক অ্যাপে। একবার কিনে আজীবন, কোনো বিজ্ঞাপন নেই।">
-<meta property="og:title" content="হিসাব খাতা"><meta property="og:image" content="<?= e(base_url()) ?>/assets/img/hero.jpg">
+<meta name="description" content="আয়, খরচ, ধার-দেনা আর বাজারের হিসাব এক অ্যাপে। একবার কিনুন, লাইফটাইম ব্যবহার করুন। কোনো বিজ্ঞাপন নেই।">
+<meta property="og:title" content="হিসাব খাতা"><meta property="og:description" content="একবার কিনুন, লাইফটাইম ব্যবহার করুন।"><meta property="og:image" content="<?= e(base_url()) ?>/assets/img/hero.jpg">
 <link rel="icon" href="/assets/img/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600&display=swap">
 <style>
@@ -60,6 +60,8 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 </style>
 <style>.feat{text-align:left;padding:16px 20px;border-radius:18px;border:2px solid #f0e0e3;background:#fff;color:#2a0f17;font:inherit;cursor:pointer}.feat[aria-pressed=true]{border-color:#8a1030;background:#f9e7eb}</style>
 <style>
+.life{margin:0 0 14px;font-size:28px;font-weight:800;line-height:1.35;color:#fff}.life span{color:#f9bb3a;white-space:nowrap}
+.life.band{margin:36px auto 0;max-width:max-content;padding:12px 28px;border-radius:18px;background:#3d0514;text-align:center}
 .ticker{position:relative;z-index:2;order:3;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#ffcb52,#f9bb3a 50%,#eea61c);border-top:3px solid #ffe09a;box-shadow:0 10px 26px #3d051455;padding:11px 0}
 .ticker .run{display:inline-flex}
 .tag{display:inline-flex;align-items:center;gap:8px;margin-right:12px;padding:6px 18px 6px 7px;border-radius:99px;background:#3d0514;color:#fff;font-weight:600;font-size:16px}
@@ -76,7 +78,7 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 .herocopy{max-width:none!important;margin:0 auto}
 .herocopy h1{font-size:clamp(32px,10vw,46px)!important}
 .herocopy h1+p{font-size:17px!important;margin:12px 0 20px!important}
-.offer{justify-content:center;gap:10px;margin-bottom:14px}.offer em{flex-basis:100%;max-width:max-content;margin:0 auto;order:-1}.offer strong{font-size:38px}
+.life{font-size:23px;text-align:center}.offer{justify-content:center;gap:10px;margin-bottom:14px}.offer em{flex-basis:100%;max-width:max-content;margin:0 auto;order:-1}.offer strong{font-size:38px}
 .cta{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
 .cta a{display:flex;align-items:center;justify-content:center;padding:13px 6px!important;font-size:16px!important;border-radius:14px!important;font-weight:600}
 .badges{margin-top:16px;gap:8px}
@@ -110,7 +112,7 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
 .tag{font-size:15px}
 }
 </style>
-<?= tracking_head() ?>
+<?= tracking_head(null, null, true) ?>
 </head>
 <body>
 <div style="background: #fbf6f4; color: #2a0f17; font-family: 'Noto Sans Bengali', sans-serif; font-size: 17px; line-height: 1.65">
@@ -135,12 +137,13 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
       <p style="margin: 0 0 16px; display: inline-block; padding: 6px 16px; border-radius: 99px; background: #ffffff1f; font-size: 15px">বাংলায় টাকার হিসাব রাখার অ্যান্ড্রয়েড অ্যাপ</p>
       <h1 class="h" style="margin: 0; font-size: clamp(38px, 6vw, 68px); line-height: 1.2; font-weight: 800"><?= e(setting('hero_title')) ?> <span style="color: #f9bb3a"><?= e(setting('hero_mark')) ?></span></h1>
       <p style="margin: 20px 0 28px; font-size: 20px; color: #f7dde3; max-width: 540px"><?= e(setting('hero_text')) ?></p>
+      <p class="life h">একবার কিনুন, <span>লাইফটাইম ব্যবহার করুন</span></p>
       <?php if ($pr['regular']): ?><p class="offer"><?php if ($pr['title']): ?><em><?= e($pr['title']) ?></em><?php endif ?><s>৳<?= $pr['regular'] ?></s><strong>৳<?= $pr['price'] ?></strong><span>৳<?= $pr['regular'] - $pr['price'] ?> সাশ্রয়</span></p><?php endif ?>
       <div class="cta">
         <a class="btn pulse" href="#checkout" style="padding: 16px 32px; border-radius: 16px; background: #f9bb3a; color: #3d0514; font-weight: 600; font-size: 20px; text-decoration: none">অফারে অর্ডার করুন</a>
         <a class="btn" href="#features" style="padding: 16px 26px; border-radius: 16px; border: 1px solid #ffffff66; color: #fff; text-decoration: none">অ্যাপটি দেখুন</a>
       </div>
-      <ul class="badges"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.3-5.5 4z"/></svg><span>একবার কিনে আজীবন</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.7 5.7l12.6 12.6"/></svg><span>কোনো বিজ্ঞাপন নেই</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></svg><span>ফ্রি আপডেট</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.800-7-5.400-7-10V6zM9 12l2 2 4-4"/></svg><span>৭ দিনের মানি-ব্যাক গ্যারান্টি</span></li></ul>
+      <ul class="badges"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.3-5.5 4z"/></svg><span>কোনো মাসিক ফি নেই</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.7 5.7l12.6 12.6"/></svg><span>কোনো বিজ্ঞাপন নেই</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/></svg><span>ফ্রি আপডেট</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.800-7-5.400-7-10V6zM9 12l2 2 4-4"/></svg><span>৭ দিনের মানি-ব্যাক গ্যারান্টি</span></li></ul>
     </div>
   </div>
   <div class="ticker" aria-label="অ্যাপের ফিচার"><div class="run"><span class="tag"><i aria-hidden="true">৳</i>আয়-খরচ</span><span class="tag"><i aria-hidden="true">⇄</i>ধার-দেনা</span><span class="tag"><i aria-hidden="true">✓</i>বাজার ফর্দ</span><span class="tag"><i aria-hidden="true">▤</i>মাসিক বিল</span><span class="tag"><i aria-hidden="true">◎</i>সঞ্চয়</span><span class="tag"><i aria-hidden="true">%</i>কিস্তি</span><span class="tag"><i aria-hidden="true">☪</i>যাকাত</span><span class="tag"><i aria-hidden="true">▥</i>রিপোর্ট</span><span class="tag"><i aria-hidden="true">↓</i>PDF</span><span class="tag"><i aria-hidden="true">▦</i>Excel</span><span class="tag"><i aria-hidden="true">●</i>PIN লক</span><span class="tag"><i aria-hidden="true">☁</i>Drive ব্যাকআপ</span><span aria-hidden="true" style="display:contents"><span class="tag"><i aria-hidden="true">৳</i>আয়-খরচ</span><span class="tag"><i aria-hidden="true">⇄</i>ধার-দেনা</span><span class="tag"><i aria-hidden="true">✓</i>বাজার ফর্দ</span><span class="tag"><i aria-hidden="true">▤</i>মাসিক বিল</span><span class="tag"><i aria-hidden="true">◎</i>সঞ্চয়</span><span class="tag"><i aria-hidden="true">%</i>কিস্তি</span><span class="tag"><i aria-hidden="true">☪</i>যাকাত</span><span class="tag"><i aria-hidden="true">▥</i>রিপোর্ট</span><span class="tag"><i aria-hidden="true">↓</i>PDF</span><span class="tag"><i aria-hidden="true">▦</i>Excel</span><span class="tag"><i aria-hidden="true">●</i>PIN লক</span><span class="tag"><i aria-hidden="true">☁</i>Drive ব্যাকআপ</span></span></div></div>
@@ -197,7 +200,8 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
       <div class="lift" style="padding: 20px; border-radius: 18px; background: #f9e7eb"><strong>PDF ও Excel</strong><br>রিপোর্ট নামান বা পাঠান।</div>
       <div class="lift" style="padding: 20px; border-radius: 18px; background: #f9e7eb"><strong>ইন্টারনেট ছাড়াই চলে</strong><br>হিসাব লিখতে নেট লাগে না।</div>
     </div>
-    <p style="text-align: center; margin: 40px 0 0"><a class="btn" href="#checkout" style="display: inline-block; padding: 14px 30px; border-radius: 14px; background: #8a1030; color: #fff; text-decoration: none; font-weight: 600">অ্যাপটি ব্যবহার শুরু করুন</a></p>
+    <p class="life band h">একবার কিনুন, <span>লাইফটাইম ব্যবহার করুন</span></p>
+    <p style="text-align: center; margin: 18px 0 0"><a class="btn" href="#checkout" style="display: inline-block; padding: 14px 30px; border-radius: 14px; background: #8a1030; color: #fff; text-decoration: none; font-weight: 600">অ্যাপটি ব্যবহার শুরু করুন</a></p>
   </div>
 </section>
 
@@ -243,7 +247,7 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
   <div style="max-width: 1120px; margin: 0 auto; padding: 72px 20px; display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start">
     <div style="flex: 1 1 380px; min-width: 0">
       <h2 class="h" style="margin: 0 0 14px; font-size: clamp(32px, 4.5vw, 50px); line-height: 1.22">আজ থেকেই নিজের টাকার হিসাব নিজের হাতে</h2>
-      <p style="margin: 0 0 8px; color: #f7dde3">একবার দাম, আজীবন ব্যবহার। কোনো মাসিক ফি নেই।</p>
+      <p class="life h">একবার কিনুন, <span>লাইফটাইম ব্যবহার করুন</span></p><p style="margin: 0 0 8px; color: #f7dde3">কোনো মাসিক ফি নেই।</p>
       <?php if ($pr['title']): ?><p style="display: inline-block; margin: 0 0 6px; padding: 4px 14px; border-radius: 99px; background: #f9bb3a; color: #3d0514; font-weight: 600"><?= e($pr['title']) ?><?= $pr['ends'] ? ' · ' . date('d/m/Y', strtotime($pr['ends'])) . ' পর্যন্ত' : '' ?></p><?php endif ?>
       <p class="h" style="margin: 0 0 20px; font-size: 72px; font-weight: 800; color: #f9bb3a; line-height: 1.2"><?php if ($pr['regular']): ?><s style="font-size: 34px; color: #f7dde3; margin-right: 12px">৳<?= $pr['regular'] ?></s><?php endif ?>৳<?= $pr['price'] ?></p>
       <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
@@ -267,7 +271,7 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
 
 <section id="faq" style="max-width: 820px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 20px">
   <h2 class="h" style="margin: 0 0 24px; text-align: center; font-size: clamp(30px, 4vw, 44px); line-height: 1.25">প্রশ্নোত্তর</h2>
-  <details style="background: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px"><summary style="cursor: pointer; font-weight: 600">প্রতি মাসে টাকা দিতে হবে?</summary><p>না। একবার কিনলেই আজীবন।</p></details>
+  <details style="background: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px"><summary style="cursor: pointer; font-weight: 600">প্রতি মাসে টাকা দিতে হবে?</summary><p>না। একবার কিনুন, লাইফটাইম ব্যবহার করুন।</p></details>
   <details style="background: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px"><summary style="cursor: pointer; font-weight: 600">টাকা ফেরত কিভাবে পাব?</summary><p>কেনার ৭ দিনের মধ্যে অর্ডার নম্বরসহ <a href="https://wa.me/88<?= e(setting('whatsapp')) ?>">WhatsApp</a>-এ জানান।</p></details>
   <details style="background: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px"><summary style="cursor: pointer; font-weight: 600">ইন্টারনেট লাগে?</summary><p>হিসাব লিখতে লাগে না। Drive ব্যাকআপ আর আপডেটের সময় লাগে।</p></details>
   <details style="background: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px"><summary style="cursor: pointer; font-weight: 600">কেনার পর অ্যাপ কিভাবে পাব?</summary><p>পেমেন্টের পর ডাউনলোড বোতাম ও অ্যাক্টিভেশন কি পাবেন। ইমেইলেও যাবে।</p></details>

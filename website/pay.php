@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $error = 'পেমেন্ট শুরু করা যায়নি। একটু পরে আবার চেষ্টা করুন, অথবা WhatsApp-এ জানান।';
 }
-page_top('পেমেন্ট', tracking_head(null, true)); ?>
+page_top('পেমেন্ট', tracking_head(null, $o)); ?>
 <div class="card">
   <h1>পেমেন্ট করুন</h1>
   <p>অর্ডার <?= e($o['order_no']) ?></p>

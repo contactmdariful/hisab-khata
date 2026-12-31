@@ -2,16 +2,20 @@
 require dirname(__DIR__) . '/inc/boot.php';
 
 function admin_top(string $title, bool $nav = true): void {
-    $p = $_GET['p'] ?? 'home'; ?>
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title><?= e($title) ?> | অ্যাডমিন</title><link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/admin.css"></head><body class="plain">
-<header class="top adm"><b>হিসাব খাতা অ্যাডমিন</b><?php if ($nav): ?><nav>
-<?php foreach (['home'=>'ড্যাশবোর্ড','orders'=>'অর্ডার','offers'=>'দাম ও অফার','content'=>'পেজের লেখা','app'=>'অ্যাপ ও কি','email'=>'ইমেইল','payment'=>'পেমেন্ট গেটওয়ে','tracking'=>'ট্র্যাকিং','security'=>'নিরাপত্তা'] as $k => $t) echo '<a class="' . ($p === $k ? 'on' : '') . '" href="?p=' . $k . '">' . $t . '</a>'; ?>
-<form method="post" action="?p=logout"><?= csrf_field() ?><button>লগআউট</button></form></nav><?php endif ?></header>
-<main class="wrap"><?php if (!empty($_SESSION['flash'])) { [$ok, $m] = $_SESSION['flash']; unset($_SESSION['flash']); echo '<p class="' . ($ok ? 'ok' : 'err') . '">' . e($m) . '</p>'; } ?>
-<h1><?= e($title) ?></h1>
-<?php }
-function admin_end(): void { echo '</main></body></html>'; }
+    $p = $_GET['p'] ?? 'home';
+    $flash = '';
+    if (!empty($_SESSION['flash'])) { [$ok, $m] = $_SESSION['flash']; unset($_SESSION['flash']); $flash = '<p class="' . ($ok ? 'ok' : 'err') . '" role="status">' . e($m) . '</p>'; }
+    if (!$nav) { page_top($title); echo $flash; return; }
+    $open = (int)row("SELECT COUNT(*) n FROM orders WHERE status IN ('pending','failed','cancelled')")['n'];
+    $ref = (int)row("SELECT COUNT(*) n FROM refund_requests WHERE status = 'open'")['n'];
+    panel_top($title, [
+        'home' => ['ড্যাশবোর্ড', 'বিক্রি', ''], 'orders' => ['অর্ডার', '', $open ? "$open বাকি" : ''], 'customers' => ['ক্রেতা', '', ''], 'refunds' => ['রিফান্ড অনুরোধ', '', $ref ? (string)$ref : ''],
+        'offers' => ['দাম, অফার ও কুপন', 'প্রোডাক্ট', ''], 'app' => ['অ্যাপ ও কি', '', ''], 'content' => ['পেজের লেখা', '', ''],
+        'payment' => ['পেমেন্ট গেটওয়ে', 'সেটিংস', ''], 'email' => ['ইমেইল', '', ''], 'tracking' => ['ট্র্যাকিং', '', ''], 'security' => ['নিরাপত্তা', '', ''],
+    ], $p === 'logout' ? 'home' : $p, '?p=logout');
+    echo $flash;
+}
+function admin_end(): void { if (empty($_SESSION['admin'])) page_end(); else panel_end(); }
 function done(string $p, string $msg, bool $ok = true): void { $_SESSION['flash'] = [$ok, $msg]; go('?p=' . $p); }
 /** One form row. Secret fields are never sent back to the browser. */
 function field(string $k, string $label, string $type = 'text', string $hint = '', array $options = []): void {
@@ -90,9 +94,13 @@ if ($post) {
             $st = row('SELECT status FROM orders WHERE id = ?', [$o['id']])['status'];
             done($back, 'গেটওয়ের সাথে মিলিয়ে দেখা হয়েছে। অবস্থা: ' . $st);
         }
-        if ($do === 'refund') { q("UPDATE orders SET status = 'refunded' WHERE id = ? AND status = 'paid'", [$o['id']]); done($back, 'রিফান্ড হিসেবে চিহ্নিত হয়েছে। টাকা আপনাকে বিকাশ/PayStation থেকে ফেরত দিতে হবে।'); }
+        if ($do === 'refund') {
+            if (q("UPDATE orders SET status = 'refunded' WHERE id = ? AND status = 'paid'", [$o['id']])->rowCount() === 1) { q("UPDATE refund_requests SET status = 'done' WHERE order_id = ?", [$o['id']]); server_refund($o); }
+            done($back, 'রিফান্ড হিসেবে চিহ্নিত হয়েছে। টাকা আপনাকে বিকাশ/PayStation থেকে ফেরত দিতে হবে।');
+        }
         done($back, 'কিছু হয়নি।', false);
     }
+    if ($p === 'refunds' && $do === 'reject') { q("UPDATE refund_requests SET status = 'rejected' WHERE id = ?", [(int)$_POST['id']]); done('refunds', 'অনুরোধটি বন্ধ করা হয়েছে। ক্রেতাকে কারণ জানান।'); }
     if ($p === 'offers') {
         if ($do === 'price') {
             if ((int)($_POST['price'] ?? 0) < 1) done('offers', 'দাম ঠিকভাবে লিখুন।', false);
@@ -141,7 +149,17 @@ if ($post) {
         if ($do === 'testbkash') { $t = bkash_token(true); done('payment', isset($t['error']) ? 'বিকাশ সংযোগ হয়নি: ' . $t['error'] : 'বিকাশ সংযোগ ঠিক আছে।', !isset($t['error'])); }
         done('payment', 'সেভ হয়েছে।');
     }
-    if ($p === 'tracking') { save_fields(['meta_pixel', 'meta_capi_token', 'meta_test_code', 'ga4_id', 'ga4_secret', 'gads_id', 'gads_label', 'clarity_id']); done('tracking', 'সেভ হয়েছে।'); }
+    if ($p === 'tracking') {
+        if ($do === 'testmeta') {
+            [$ok, $note] = send_meta('PageView', meta_payload('PageView', 'test.' . bin2hex(random_bytes(6)), 0, visitor_meta(), null, base_url() . '/'));
+            done('tracking', $ok ? 'Meta সার্ভার ইভেন্ট গ্রহণ করেছে।' . (setting('meta_test_code') !== '' ? ' Events Manager-এর Test Events ট্যাবে দেখুন।' : '') : 'Meta নেয়নি: ' . $note, $ok);
+        }
+        if ($do === 'testga4') {
+            [$ok, $note] = send_ga4('purchase', visitor_meta(), 'test.1', ga4_order_params(['order_no' => 'HK-TEST', 'amount' => pricing()['price']]), true);
+            done('tracking', $ok ? 'GA4 ইভেন্টের গঠন ঠিক আছে (পরীক্ষামূলক, রিপোর্টে যোগ হয়নি)। API Secret ভুল হলেও GA4 তা জানায় না, তাই Realtime-এ আসল অর্ডার মিলিয়ে দেখুন।' : 'GA4 সমস্যা: ' . $note, $ok);
+        }
+        save_fields(['meta_pixel', 'meta_capi_token', 'meta_test_code', 'ga4_id', 'ga4_secret', 'gads_id', 'gads_label', 'clarity_id']); done('tracking', 'সেভ হয়েছে।');
+    }
     if ($p === 'security') {
         $a = row('SELECT * FROM admins WHERE id = ?', [$_SESSION['admin']]);
         if ($do === 'pass') {
@@ -171,11 +189,20 @@ if ($p === 'export') {
 }
 
 /* ---------- pages ---------- */
+if ($p === 'export_customers') {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="customers.csv"');
+    $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF"); fputcsv($out, ['name', 'phone', 'email', 'orders', 'total'], ',', '"', '');
+    $safe = fn($v) => preg_match('/^[=+\-@\t\r]/', (string)$v) ? "'" . $v : $v;
+    foreach (rows("SELECT MAX(name) name, MAX(phone) phone, email, COUNT(*) n, SUM(amount) t FROM orders WHERE status = 'paid' GROUP BY email ORDER BY t DESC") as $c) fputcsv($out, array_map($safe, [$c['name'], $c['phone'], $c['email'], $c['n'], $c['t']]), ',', '"', '');
+    exit;
+}
+
 $names = ['paid' => 'পেইড', 'pending' => 'অসম্পূর্ণ', 'failed' => 'ব্যর্থ', 'cancelled' => 'বাতিল', 'refunded' => 'রিফান্ড'];
 function table_orders(array $list, array $names): void {
-    echo '<div class="scroll"><table><tr><th>অর্ডার</th><th>ক্রেতা</th><th>টাকা</th><th>অবস্থা</th><th>সময়</th></tr>';
-    foreach ($list as $o) echo '<tr><td><a href="?p=orders&id=' . $o['id'] . '">' . e($o['order_no']) . '</a></td><td>' . e($o['name']) . '<br><small>' . e($o['phone']) . '</small></td><td>৳' . e($o['amount']) . '</td><td><span class="tag ' . e($o['status']) . '">' . e($names[$o['status']] ?? $o['status']) . '</span></td><td>' . e(date('d/m H:i', strtotime($o['created_at']))) . '</td></tr>';
-    if (!$list) echo '<tr><td colspan="5">এখনো কোনো অর্ডার নেই।</td></tr>';
+    echo '<div class="scroll"><table><tr><th>অর্ডার</th><th>ক্রেতা</th><th>টাকা</th><th>অবস্থা</th><th>সময়</th><th>কাজ</th></tr>';
+    foreach ($list as $o) echo '<tr><td><a href="?p=orders&id=' . $o['id'] . '">' . e($o['order_no']) . '</a></td><td>' . e($o['name']) . '<br><small>' . e($o['phone']) . '</small></td><td>৳' . e($o['amount']) . '</td><td><span class="tag ' . e($o['status']) . '">' . e($names[$o['status']] ?? $o['status']) . '</span></td><td>' . e(date('d/m H:i', strtotime($o['created_at']))) . '</td><td><a class="sm" href="?p=orders&id=' . $o['id'] . '">বিস্তারিত</a></td></tr>';
+    if (!$list) echo '<tr><td colspan="6">এখনো কোনো অর্ডার নেই।</td></tr>';
     echo '</table></div>';
 }
 
@@ -183,9 +210,13 @@ if ($p === 'orders' && isset($_GET['id'])) {
     $o = row('SELECT * FROM orders WHERE id = ?', [(int)$_GET['id']]);
     if (!$o) done('orders', 'অর্ডার পাওয়া যায়নি।', false);
     admin_top('অর্ডার ' . $o['order_no']);
-    echo '<div class="card"><dl>';
-    foreach (['নাম' => $o['name'], 'মোবাইল' => $o['phone'], 'ইমেইল' => $o['email'], 'টাকা' => '৳' . $o['amount'], 'কুপন' => $o['coupon'] ?: '-', 'অবস্থা' => $names[$o['status']] ?? $o['status'], 'গেটওয়ে' => $o['gateway'] ?: '-', 'ট্রানজ্যাকশন আইডি' => $o['trx_id'] ?: '-', 'অর্ডারের সময়' => $o['created_at'], 'পেমেন্টের সময়' => $o['paid_at'] ?: '-', 'ডাউনলোড' => $o['downloads'] . ' বার', 'ইমেইল' . ' গেছে' => $o['emailed_at'] ?: ($o['mail_error'] ?: '-')] as $k => $v) echo '<dt>' . e($k) . '</dt><dd>' . e($v) . '</dd>';
-    echo '</dl><p><a href="https://wa.me/88' . e($o['phone']) . '" rel="noreferrer">WhatsApp-এ মেসেজ দিন</a></p></div><div class="card">';
+    $m = json_decode((string)$o['meta'], true) ?: [];
+    echo '<p><a href="?p=orders">← সব অর্ডার</a></p><div class="split"><div class="card"><h3>ক্রেতা ও পেমেন্ট</h3><dl>';
+    foreach (['নাম' => $o['name'], 'মোবাইল' => $o['phone'], 'ইমেইল' => $o['email'], 'টাকা' => '৳' . $o['amount'], 'কুপন' => $o['coupon'] ?: '-', 'অবস্থা' => $names[$o['status']] ?? $o['status'], 'গেটওয়ে' => $o['gateway'] ?: '-', 'ট্রানজ্যাকশন আইডি' => $o['trx_id'] ?: '-', 'কোথা থেকে এলেন' => ($m['src'] ?? '') ?: 'সরাসরি'] as $k => $v) echo '<dt>' . e($k) . '</dt><dd>' . e($v) . '</dd>';
+    echo '</dl><p><a class="sm" href="https://wa.me/88' . e($o['phone']) . '?text=' . rawurlencode('আসসালামু আলাইকুম ' . $o['name'] . ', হিসাব খাতার অর্ডার ' . $o['order_no'] . ' নিয়ে জানাচ্ছি।') . '" rel="noreferrer" target="_blank">WhatsApp-এ মেসেজ দিন</a></p></div>';
+    echo '<div class="card"><h3>অর্ডারের ধাপ</h3><ol class="steps"><li>অর্ডার তৈরি: ' . e($o['created_at']) . '</li><li>পেমেন্ট: ' . e($o['paid_at'] ?: 'হয়নি') . '</li><li>ইমেইল: ' . e($o['emailed_at'] ?: ($o['mail_error'] ?: 'যায়নি')) . '</li><li>ডাউনলোড: ' . e($o['downloads']) . ' বার</li></ol></div></div>';
+    foreach (rows("SELECT * FROM refund_requests WHERE order_id = ? AND status = 'open'", [$o['id']]) as $rr) echo '<p class="err">রিফান্ড চাওয়া হয়েছে: ' . e($rr['reason']) . '</p>';
+    echo '<div class="card"><h3>কাজ</h3>';
     $act = function (string $do, string $label, string $cls = '', string $extra = '') use ($o) {
         echo '<form method="post" action="?p=orders">' . csrf_field() . '<input type="hidden" name="id" value="' . $o['id'] . '"><input type="hidden" name="do" value="' . $do . '">' . $extra . '<button class="btn ' . $cls . '">' . $label . '</button></form>';
     };
@@ -204,12 +235,33 @@ if ($p === 'orders' && isset($_GET['id'])) {
     if ($st === 'open') $w[] = "status IN ('pending','failed','cancelled')";
     elseif (isset($names[$st])) { $w[] = 'status = ?'; $a[] = $st; }
     if ($find !== '') { $w[] = '(order_no LIKE ? OR name LIKE ? OR phone LIKE ? OR email LIKE ? OR trx_id LIKE ?)'; array_push($a, ...array_fill(0, 5, "%$find%")); }
-    echo '<form class="filter"><input type="hidden" name="p" value="orders"><input name="q" value="' . e($find) . '" placeholder="নাম, নম্বর, ইমেইল, অর্ডার বা TrxID"><select name="s"><option value="">সব</option><option value="paid"' . ($st === 'paid' ? ' selected' : '') . '>পেইড</option><option value="open"' . ($st === 'open' ? ' selected' : '') . '>অসম্পূর্ণ অর্ডার</option><option value="refunded"' . ($st === 'refunded' ? ' selected' : '') . '>রিফান্ড</option></select><button class="btn">খুঁজুন</button></form>';
+    echo '<div class="pills">';
+    foreach (['' => 'সব', 'paid' => 'পেইড', 'open' => 'অসম্পূর্ণ', 'refunded' => 'রিফান্ড'] as $k => $t) echo '<a class="' . ($st === $k ? 'on' : '') . '" href="?p=orders&s=' . $k . '">' . $t . '</a>';
+    echo '</div><form class="filter"><input type="hidden" name="p" value="orders"><input type="hidden" name="s" value="' . e($st) . '"><input name="q" aria-label="খুঁজুন" value="' . e($find) . '" placeholder="নাম, নম্বর, ইমেইল, অর্ডার বা TrxID"><span></span><button class="btn">খুঁজুন</button></form>';
     table_orders(rows('SELECT * FROM orders' . ($w ? ' WHERE ' . implode(' AND ', $w) : '') . ' ORDER BY id DESC LIMIT 200', $a), $names);
     echo '<p><a href="?p=export">সব অর্ডার CSV ডাউনলোড</a></p>';
+} elseif ($p === 'customers') {
+    admin_top('ক্রেতা');
+    $find = trim((string)($_GET['q'] ?? ''));
+    echo '<form class="filter"><input type="hidden" name="p" value="customers"><input name="q" aria-label="খুঁজুন" value="' . e($find) . '" placeholder="নাম, মোবাইল বা ইমেইল"><span></span><button class="btn">খুঁজুন</button></form>';
+    $list = rows("SELECT MAX(name) name, MAX(phone) phone, email, COUNT(*) n, SUM(amount) t, MAX(paid_at) last FROM orders WHERE status = 'paid'" . ($find !== '' ? ' AND (name LIKE ? OR phone LIKE ? OR email LIKE ?)' : '') . ' GROUP BY email ORDER BY last DESC LIMIT 300', $find !== '' ? array_fill(0, 3, "%$find%") : []);
+    echo '<div class="scroll"><table><tr><th>ক্রেতা</th><th>ইমেইল</th><th>অর্ডার</th><th>মোট</th><th>কাজ</th></tr>';
+    foreach ($list as $c) echo '<tr><td>' . e($c['name']) . '<br><small>' . e($c['phone']) . '</small></td><td>' . e($c['email']) . '</td><td>' . e($c['n']) . '</td><td>৳' . e($c['t']) . '</td><td><a class="sm" href="?p=orders&q=' . rawurlencode($c['email']) . '">অর্ডার</a> <a class="sm" href="https://wa.me/88' . e($c['phone']) . '" target="_blank" rel="noreferrer">WhatsApp</a></td></tr>';
+    if (!$list) echo '<tr><td colspan="5">এখনো কোনো ক্রেতা নেই।</td></tr>';
+    echo '</table></div><p><a href="?p=export_customers">ক্রেতার তালিকা CSV ডাউনলোড</a></p>';
+} elseif ($p === 'refunds') {
+    admin_top('রিফান্ড অনুরোধ');
+    $list = rows('SELECT r.*, o.order_no, o.name, o.phone, o.amount, o.gateway, o.trx_id FROM refund_requests r JOIN orders o ON o.id = r.order_id ORDER BY r.id DESC LIMIT 200');
+    if (!$list) echo '<div class="card">কোনো অনুরোধ নেই।</div>';
+    $rn = ['open' => 'অপেক্ষায়', 'done' => 'টাকা ফেরত', 'rejected' => 'বন্ধ'];
+    foreach ($list as $r) {
+        echo '<div class="card"><b>' . e($r['order_no']) . ' · ৳' . e($r['amount']) . '</b> · ' . e($rn[$r['status']] ?? $r['status']) . '<p>' . e($r['name']) . ' · ' . e($r['phone']) . ' · ' . e($r['gateway']) . ' ' . e($r['trx_id']) . '</p><p>' . nl2br(e($r['reason'])) . '</p><a class="sm" href="?p=orders&id=' . e($r['order_id']) . '">অর্ডার খুলুন</a>';
+        if ($r['status'] === 'open') echo ' <form method="post" action="?p=refunds" style="display:inline">' . csrf_field() . '<input type="hidden" name="do" value="reject"><input type="hidden" name="id" value="' . e($r['id']) . '"><button class="sm">অনুরোধ বন্ধ করুন</button></form>';
+        echo '</div>';
+    }
 } elseif ($p === 'offers') {
     admin_top('দাম ও অফার');
-    echo '<div class="card"><form method="post" action="?p=offers">' . csrf_field() . '<input type="hidden" name="do" value="price">';
+    echo '<div class="grid"><div class="card"><h3>দাম ও অফার</h3><form method="post" action="?p=offers">' . csrf_field() . '<input type="hidden" name="do" value="price">';
     field('price', 'বিক্রয় দাম (৳)', 'number');
     field('regular_price', 'আসল দাম (৳)', 'number', 'বিক্রয় দামের চেয়ে বেশি হলে কাটা দাগসহ দেখাবে। না থাকলে ফাঁকা রাখুন।');
     field('offer_title', 'অফারের নাম', 'text', 'যেমন: নতুন বছরের অফার');
@@ -217,8 +269,8 @@ if ($p === 'orders' && isset($_GET['id'])) {
     echo '<button class="btn">সেভ করুন</button></form></div><div class="card"><h3>কুপন</h3><form method="post" action="?p=offers">' . csrf_field() . '<input type="hidden" name="do" value="coupon">
       <label>কোড<input name="code" required></label><label>ছাড়ের ধরন<select name="kind"><option value="flat">টাকা</option><option value="percent">শতাংশ</option></select></label>
       <label>ছাড়<input name="value" type="number" min="1" required></label><label>মেয়াদ<input name="expires" type="date"></label><label>সর্বোচ্চ কতবার (0 = সীমা নেই)<input name="max" type="number" value="0" min="0"></label><button class="btn">কুপন যোগ করুন</button></form>';
-    foreach (rows('SELECT * FROM coupons ORDER BY code') as $c) echo '<form class="row" method="post" action="?p=offers">' . csrf_field() . '<input type="hidden" name="do" value="delcoupon"><input type="hidden" name="code" value="' . e($c['code']) . '"><span><b>' . e($c['code']) . '</b> · ' . ($c['kind'] === 'percent' ? e($c['value']) . '%' : '৳' . e($c['value'])) . ($c['expires_at'] ? ' · ' . e($c['expires_at']) . ' পর্যন্ত' : '') . '</span><button>মুছুন</button></form>';
-    echo '</div>';
+    foreach (rows('SELECT * FROM coupons ORDER BY code') as $c) echo '<form class="row" method="post" action="?p=offers">' . csrf_field() . '<input type="hidden" name="do" value="delcoupon"><input type="hidden" name="code" value="' . e($c['code']) . '"><span><b>' . e($c['code']) . '</b> · ' . ($c['kind'] === 'percent' ? e($c['value']) . '%' : '৳' . e($c['value'])) . ($c['expires_at'] ? ' · ' . e($c['expires_at']) . ' পর্যন্ত' : '') . '</span><button class="sm">মুছুন</button></form>';
+    echo '</div></div>';
 } elseif ($p === 'content') {
     admin_top('পেজের লেখা');
     echo '<div class="card"><form method="post" action="?p=content">' . csrf_field();
@@ -254,11 +306,19 @@ if ($p === 'orders' && isset($_GET['id'])) {
     echo '<p class="muted">PayStation ড্যাশবোর্ডে IPN URL দিন: <b>' . e(base_url()) . '/ipn-paystation.php</b></p><button class="btn" name="do" value="save">সেভ করুন</button></div></form>';
 } elseif ($p === 'tracking') {
     admin_top('ট্র্যাকিং');
-    echo '<div class="card"><form method="post" action="?p=tracking">' . csrf_field();
+    echo '<div class="grid"><div class="card"><form method="post" action="?p=tracking">' . csrf_field();
     field('meta_pixel', 'Meta Pixel ID'); field('meta_capi_token', 'Conversions API Access Token (সার্ভার ট্র্যাকিং)'); field('meta_test_code', 'Test Event Code', 'text', 'পরীক্ষা শেষে ফাঁকা করে দিন।');
     field('ga4_id', 'GA4 Measurement ID', 'text', 'G-XXXXXXX'); field('ga4_secret', 'GA4 API Secret (সার্ভার থেকে purchase পাঠাতে)');
     field('gads_id', 'Google Ads Conversion ID', 'text', 'AW-XXXXXXX'); field('gads_label', 'Google Ads Conversion Label'); field('clarity_id', 'Microsoft Clarity Project ID');
-    echo '<button class="btn">সেভ করুন</button></form></div>';
+    echo '<button class="btn" name="do" value="save">সেভ করুন</button><button class="btn line" name="do" value="testmeta">সেভ করা তথ্য দিয়ে Meta পরীক্ষা</button><button class="btn line" name="do" value="testga4">GA4 পরীক্ষা</button></form></div>';
+    echo '<div class="card"><h3>কোন ইভেন্ট কখন যায়</h3><div class="scroll"><table><tr><th>কখন</th><th>Meta</th><th>GA4</th></tr>';
+    foreach (['পেজ খুললে' => ['PageView', 'page_view'], 'হোম পেজে প্রোডাক্ট দেখলে' => ['ViewContent', 'view_item'], 'অর্ডার বোতাম চাপলে' => ['AddToCart', 'add_to_cart'], 'অর্ডার ফর্মে প্রথমবার হাত দিলে' => ['InitiateCheckout', 'begin_checkout'], 'ফর্ম পূরণ করে পেমেন্ট পেজে গেলে' => ['Lead', 'generate_lead'], 'গেটওয়ে বাছলে' => ['AddPaymentInfo', 'add_payment_info'], 'পেমেন্ট সফল হলে' => ['Purchase', 'purchase + Ads conversion'], 'WhatsApp চাপলে' => ['Contact', 'contact'], 'অ্যাপ ডাউনলোড চাপলে' => ['AppDownload', 'app_download'], 'রিফান্ড চিহ্নিত করলে' => ['-', 'refund']] as $k => $v) echo '<tr><td>' . $k . '</td><td>' . $v[0] . '</td><td>' . $v[1] . '</td></tr>';
+    echo '</table></div><small>Meta-তে ব্রাউজার ও সার্ভার দুই দিক থেকে যায় (AppDownload শুধু ব্রাউজার)। GA4-এ সার্ভার থেকে যায় purchase ও refund।</small></div></div>';
+    echo '<h3>সার্ভার থেকে পাঠানো শেষ ৩০টি ইভেন্ট</h3><div class="scroll"><table><tr><th>সময়</th><th>ইভেন্ট</th><th>কোথায়</th><th>ফল</th></tr>';
+    $log = rows('SELECT * FROM events ORDER BY id DESC LIMIT 30');
+    foreach ($log as $l) echo '<tr><td>' . e(date('d/m H:i:s', strtotime($l['at']))) . '</td><td>' . e($l['name']) . '</td><td>' . e($l['channel']) . '</td><td><span class="tag ' . ($l['ok'] ? 'paid">গেছে' : 'failed">' . e($l['note'])) . '</span></td></tr>';
+    if (!$log) echo '<tr><td colspan="4">Token বা API Secret বসালে এখানে দেখা যাবে।</td></tr>';
+    echo '</table></div>';
 } elseif ($p === 'security') {
     admin_top('নিরাপত্তা');
     echo '<div class="card"><h3>পাসওয়ার্ড বদলান</h3><form method="post" action="?p=security">' . csrf_field() . '<input type="hidden" name="do" value="pass"><label>বর্তমান পাসওয়ার্ড<input name="old" type="password" required></label><label>নতুন পাসওয়ার্ড<input name="new" type="password" minlength="10" required></label><button class="btn">বদলান</button></form></div>';
@@ -270,14 +330,31 @@ if ($p === 'orders' && isset($_GET['id'])) {
     $sum = fn(string $from) => row("SELECT COUNT(*) n, COALESCE(SUM(amount),0) t FROM orders WHERE status = 'paid' AND paid_at >= ?", [$from]);
     $today = $sum(date('Y-m-d 00:00:00')); $month = $sum(date('Y-m-01 00:00:00')); $all = $sum('2000-01-01');
     $open = row("SELECT COUNT(*) n FROM orders WHERE status IN ('pending','failed','cancelled')")['n'];
+    $buyers = row("SELECT COUNT(DISTINCT email) n FROM orders WHERE status = 'paid'")['n'];
     echo '<div class="stats">';
-    foreach (['আজকের বিক্রি' => ['৳' . $today['t'], $today['n'] . 'টি'], 'এই মাসে' => ['৳' . $month['t'], $month['n'] . 'টি'], 'মোট বিক্রি' => ['৳' . $all['t'], $all['n'] . 'টি'], 'অসম্পূর্ণ অর্ডার' => [$open, 'ফলোআপ করুন']] as $k => $v) echo '<div class="card"><small>' . $k . '</small><strong>' . e($v[0]) . '</strong><small>' . e($v[1]) . '</small></div>';
+    foreach (['আজকের বিক্রি' => ['৳' . $today['t'], $today['n'] . 'টি অর্ডার'], 'এই মাসে' => ['৳' . $month['t'], $month['n'] . 'টি অর্ডার'], 'মোট বিক্রি' => ['৳' . $all['t'], $all['n'] . 'টি অর্ডার'], 'অসম্পূর্ণ অর্ডার' => [$open, 'ফলোআপ করুন'], 'মোট ক্রেতা' => [$buyers, '']] as $k => $v) echo '<div class="card"><small>' . $k . '</small><strong>' . e($v[0]) . '</strong><small>' . e($v[1]) . '</small></div>';
     echo '</div>';
+    $days = [];
+    for ($i = 6; $i >= 0; $i--) $days[date('Y-m-d', strtotime("-$i day"))] = 0;
+    foreach (rows("SELECT paid_at, amount FROM orders WHERE status = 'paid' AND paid_at >= ?", [array_key_first($days) . ' 00:00:00']) as $r) $days[substr($r['paid_at'], 0, 10)] = ($days[substr($r['paid_at'], 0, 10)] ?? 0) + (int)$r['amount'];
+    $max = max(1, max($days));
+    $wd = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+    echo '<div class="split"><div class="card"><h3>গত ৭ দিনের বিক্রি</h3><div class="chart">';
+    foreach ($days as $d => $t) echo '<div><span>৳' . $t . '</span><i style="height:' . round($t / $max * 130) . 'px"></i><span>' . $wd[(int)date('w', strtotime($d))] . '</span></div>';
+    echo '</div></div><div class="card todo"><h3>যা করতে হবে</h3>';
     $todo = [];
-    if (setting('app_key_code') === '') $todo['app'] = 'অ্যাক্টিভেশন কি বসান';
-    if (setting('smtp_host') === '') $todo['email'] = 'SMTP সেট করুন';
-    if (!gateways_enabled()) $todo['payment'] = 'পেমেন্ট গেটওয়ে চালু করুন';
-    if ($todo) { echo '<div class="card"><h3>চালু করার আগে বাকি</h3><ul>'; foreach ($todo as $k => $t) echo '<li><a href="?p=' . $k . '">' . $t . '</a></li>'; echo '</ul></div>'; }
+    if (setting('app_key_code') === '') $todo[] = ['app', 'অ্যাক্টিভেশন কি বসান', 'bad'];
+    if (setting('smtp_host') === '') $todo[] = ['email', 'SMTP সেট করুন', 'bad'];
+    if (!gateways_enabled()) $todo[] = ['payment', 'পেমেন্ট গেটওয়ে চালু করুন', 'bad'];
+    if (setting('meta_pixel') === '' && setting('ga4_id') === '') $todo[] = ['tracking', 'বিজ্ঞাপন দেওয়ার আগে ট্র্যাকিং বসান', ''];
+    $nomail = row("SELECT COUNT(*) n FROM orders WHERE status = 'paid' AND emailed_at IS NULL")['n'];
+    if ($nomail) $todo[] = ['orders&s=paid', $nomail . 'টি পেইড অর্ডারে ইমেইল যায়নি', 'bad'];
+    $rq = row("SELECT COUNT(*) n FROM refund_requests WHERE status = 'open'")['n'];
+    if ($rq) $todo[] = ['refunds', $rq . 'টি রিফান্ড অনুরোধ', 'bad'];
+    if ($open) $todo[] = ['orders&s=open', $open . 'টি অসম্পূর্ণ অর্ডারে ফলোআপ', ''];
+    foreach ($todo as [$k, $t, $c]) echo '<a class="' . $c . '" href="?p=' . $k . '">' . e($t) . '</a>';
+    if (!$todo) echo '<p>সব ঠিক আছে।</p>';
+    echo '</div></div>';
     echo '<h3>সাম্প্রতিক অর্ডার</h3>';
     table_orders(rows('SELECT * FROM orders ORDER BY id DESC LIMIT 10'), $names);
 }

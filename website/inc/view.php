@@ -31,3 +31,26 @@ function order_card(array $o): void { ?>
   <?php endif ?>
 </div>
 <?php }
+
+/** সাইড মেনুসহ প্যানেল (অ্যাডমিন ও ক্রেতা দুটোতেই)। $menu: key => [label, group, badge] */
+function panel_top(string $title, array $menu, string $active, string $logout, string $cls = ''): void { ?>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title><?= e($title) ?> | হিসাব খাতা</title><link rel="icon" href="/assets/img/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/admin.css"><link rel="stylesheet" href="/assets/panel.css?v=3"></head><body class="plain panel <?= e($cls) ?>">
+<input type="checkbox" id="nav" class="navtoggle" aria-label="মেনু">
+<div class="shell">
+  <aside class="side">
+    <a class="logo" href="/"><img src="/assets/img/logo.png" alt=""><span>হিসাব খাতা</span></a>
+    <nav><?php foreach ($menu as $k => [$label, $group, $badge]) {
+        if ($group !== '') echo '<p>' . e($group) . '</p>';
+        echo '<a href="?p=' . e($k) . '"' . ($k === $active ? ' class="on" aria-current="page"' : '') . '><span>' . e($label) . '</span>' . ($badge !== '' ? '<em>' . e($badge) . '</em>' : '') . '</a>';
+    } ?></nav>
+    <form method="post" action="<?= e($logout) ?>"><?= csrf_field() ?><button class="out">লগআউট</button></form>
+  </aside>
+  <label for="nav" class="veil" aria-hidden="true"></label>
+  <div class="content">
+    <header class="bar"><label for="nav" class="burger" aria-hidden="true"><i></i><i></i><i></i></label><h1><?= e($title) ?></h1><a href="/" class="visit">সাইট দেখুন</a></header>
+    <main>
+<?php }
+function panel_end(): void { echo '</main></div></div></body></html>'; }
