@@ -18,4 +18,11 @@ q('INSERT INTO orders (order_no, token, name, email, phone, amount, coupon, stat
   [$no, $token, $name, $email, $phone, $amount, $coupon, 'pending', json_encode(visitor_meta()), now()]);
 $_SESSION['orders'][$token] = true;
 unset($_SESSION['form']);
+// অ্যাডমিনকে খবর: ক্রেতাকে পেমেন্ট পেজে পাঠানোর পরে, যাতে তাকে অপেক্ষা করতে না হয়
+$order = row('SELECT * FROM orders WHERE token = ?', [$token]);
+register_shutdown_function(function () use ($order) {
+    session_write_close();
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    notify_admin('New order submitted', $order, 'Payment: not completed yet');
+});
 go('/pay.php?o=' . $token);

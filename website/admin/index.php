@@ -295,7 +295,7 @@ if ($p === 'orders' && isset($_GET['id'])) {
     admin_top('Email');
     echo '<form method="post" action="?p=email">' . csrf_field() . '<div class="grid"><div class="card"><h3>SMTP</h3>';
     field('smtp_host', 'SMTP host', 'text', 'For example mail.hisabkhata.site'); field('smtp_port', 'Port', 'number'); field('smtp_secure', 'Security', 'text', '', ['ssl' => 'SSL (465)', 'tls' => 'TLS (587)']);
-    field('smtp_user', 'Username (email)'); field('smtp_pass', 'Password'); field('smtp_from', 'From email', 'email'); field('smtp_name', 'From name'); field('notify_email', 'Send new-order alerts to', 'email');
+    field('smtp_user', 'Username (email)'); field('smtp_pass', 'Password'); field('smtp_from', 'From email', 'email'); field('smtp_name', 'From name'); field('notify_email', 'Send order alerts to', 'email', 'Each new order, payment and refund request is emailed here. Empty = your admin login email (' . (row('SELECT email FROM admins ORDER BY id LIMIT 1')['email'] ?? '') . ').');
     echo '<label>Send a test email to<input name="test_to" type="email"></label><button class="btn line" name="do" value="test">Save and send test</button></div><div class="card"><h3>Order delivery email</h3>';
     field('mail_subject', 'Subject'); field('mail_body', 'Message', 'textarea', 'Placeholders: {name} {order_no} {amount} {download_link} {key} {account_link} {whatsapp}');
     echo '</div></div><button class="btn save" name="do" value="save">Save</button></form>';

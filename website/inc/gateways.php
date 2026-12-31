@@ -63,7 +63,7 @@ function mark_paid(int $orderId, string $gateway, string $trx): bool {
     $o = row('SELECT * FROM orders WHERE id = ?', [$orderId]);
     send_order_mail($o);
     server_purchase($o);
-    if (setting('notify_email') !== '') send_mail(setting('notify_email'), 'নতুন অর্ডার ' . $o['order_no'] . ' (৳' . $o['amount'] . ')', "{$o['name']}\n{$o['phone']}\n{$o['email']}\n$gateway: $trx");
+    notify_admin('Payment received', $o, "Gateway: $gateway\nTrxID: $trx");
     return true;
 }
 function payment_status(int $id, string $status, string $trx = '', string $note = ''): void {

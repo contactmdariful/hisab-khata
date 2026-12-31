@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($reason === '') $done('refund', 'কারণটি লিখুন।', false);
         if (row('SELECT id FROM refund_requests WHERE order_id = ?', [$o['id']])) $done('refund', 'এই অর্ডারে আগেই অনুরোধ করা হয়েছে।', false);
         q("INSERT INTO refund_requests (order_id, reason, status, created_at) VALUES (?,?,'open',?)", [$o['id'], $reason, now()]);
-        if (setting('notify_email') !== '') send_mail(setting('notify_email'), 'রিফান্ড অনুরোধ ' . $o['order_no'], "{$o['name']}\n{$o['phone']}\n৳{$o['amount']}\n\n$reason");
+        notify_admin('Refund requested', $o, "Reason: $reason");
         $done('refund', 'অনুরোধ পাঠানো হয়েছে। আমরা WhatsApp-এ যোগাযোগ করব।');
     }
     if ($p === 'profile' && $verified) {
