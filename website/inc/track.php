@@ -78,7 +78,7 @@ function log_event(string $name, string $channel, bool $ok, string $note = ''): 
     if (random_int(1, 50) === 1) q('DELETE FROM events WHERE at < ?', [date('Y-m-d H:i:s', time() - 30 * 86400)]);
 }
 function send_meta(string $name, array $body): array {
-    if (tid('meta_pixel') === '' || setting('meta_capi_token') === '') return [false, 'Pixel ID বা Token নেই'];
+    if (tid('meta_pixel') === '' || setting('meta_capi_token') === '') return [false, 'Pixel ID or access token is missing'];
     [$code, $res] = post_status('https://graph.facebook.com/' . META_API . '/' . tid('meta_pixel') . '/events?access_token=' . rawurlencode(setting('meta_capi_token')), $body);
     $j = json_decode($res, true);
     $ok = $code === 200 && !empty($j['events_received']);
@@ -88,7 +88,7 @@ function send_meta(string $name, array $body): array {
 }
 /** GA4 Measurement Protocol. With $debug the validation server explains what is wrong. */
 function send_ga4(string $name, array $visitor, string $fallbackId, array $params, bool $debug = false): array {
-    if (tid('ga4_id') === '' || setting('ga4_secret') === '') return [false, 'Measurement ID বা API Secret নেই'];
+    if (tid('ga4_id') === '' || setting('ga4_secret') === '') return [false, 'Measurement ID or API secret is missing'];
     $params += ['engagement_time_msec' => 1];
     if (($visitor['sid'] ?? '') !== '') $params['session_id'] = $visitor['sid'];
     [$code, $res] = post_status('https://www.google-analytics.com/' . ($debug ? 'debug/' : '') . 'mp/collect?measurement_id=' . tid('ga4_id') . '&api_secret=' . rawurlencode(setting('ga4_secret')),

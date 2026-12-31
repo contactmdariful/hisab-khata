@@ -10,7 +10,7 @@ function send_mail(string $to, string $subject, string $text): string {
         file_put_contents($CFG['mail_log'], json_encode(compact('to', 'subject', 'text'), JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND);
         return '';
     }
-    if (setting('smtp_host') === '') return 'SMTP সেট করা হয়নি';
+    if (setting('smtp_host') === '') return 'SMTP is not set up';
     try {
         $m = new PHPMailer(true);
         $m->isSMTP();

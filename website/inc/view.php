@@ -32,25 +32,30 @@ function order_card(array $o): void { ?>
 </div>
 <?php }
 
-/** সাইড মেনুসহ প্যানেল (অ্যাডমিন ও ক্রেতা দুটোতেই)। $menu: key => [label, group, badge] */
-function panel_top(string $title, array $menu, string $active, string $logout, string $cls = ''): void { ?>
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title><?= e($title) ?> | হিসাব খাতা</title><link rel="icon" href="/assets/img/logo.png">
+/** সাইড মেনুসহ প্যানেল। $menu: key => [label, group, badge]. $cls: 'admin' (English) বা 'buyer' (বাংলা) */
+function panel_top(string $title, array $menu, string $active, string $logout, string $cls, string $who = ''): void {
+    $admin = $cls === 'admin';
+    [$brand, $out, $visit, $navl] = $admin ? ['Hisab Khata', 'Log out', 'View site', 'Menu'] : ['হিসাব খাতা', 'লগআউট', 'সাইট দেখুন', 'মেনু']; ?>
+<!doctype html><html lang="<?= $admin ? 'en' : 'bn' ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title><?= e($title) ?> | <?= $brand ?></title><link rel="icon" href="/assets/img/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/admin.css"><link rel="stylesheet" href="/assets/panel.css?v=3"></head><body class="plain panel <?= e($cls) ?>">
-<input type="checkbox" id="nav" class="navtoggle" aria-label="মেনু">
+<link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/admin.css"><link rel="stylesheet" href="/assets/panel.css?v=4"></head><body class="plain panel <?= e($cls) ?>">
+<input type="checkbox" id="nav" class="navtoggle" aria-label="<?= $navl ?>">
 <div class="shell">
   <aside class="side">
-    <a class="logo" href="/"><img src="/assets/img/logo.png" alt=""><span>হিসাব খাতা</span></a>
+    <a class="logo" href="/"><img src="/assets/img/logo.png" alt=""><span><?= $brand ?></span></a>
     <nav><?php foreach ($menu as $k => [$label, $group, $badge]) {
         if ($group !== '') echo '<p>' . e($group) . '</p>';
         echo '<a href="?p=' . e($k) . '"' . ($k === $active ? ' class="on" aria-current="page"' : '') . '><span>' . e($label) . '</span>' . ($badge !== '' ? '<em>' . e($badge) . '</em>' : '') . '</a>';
     } ?></nav>
-    <form method="post" action="<?= e($logout) ?>"><?= csrf_field() ?><button class="out">লগআউট</button></form>
+    <?php if ($who !== ''): ?><p class="who"><?= e($who) ?></p><?php endif ?>
+    <form method="post" action="<?= e($logout) ?>"><?= csrf_field() ?><button class="out"><?= $out ?></button></form>
   </aside>
   <label for="nav" class="veil" aria-hidden="true"></label>
   <div class="content">
-    <header class="bar"><label for="nav" class="burger" aria-hidden="true"><i></i><i></i><i></i></label><h1><?= e($title) ?></h1><a href="/" class="visit">সাইট দেখুন</a></header>
+    <header class="bar"><label for="nav" class="burger" aria-hidden="true"><i></i><i></i><i></i></label><h1><?= e($title) ?></h1>
+      <?php if ($admin): ?><form class="search" role="search"><input type="hidden" name="p" value="orders"><input name="q" type="search" aria-label="Search orders" placeholder="Search order, phone, email, TrxID" value="<?= e($_GET['q'] ?? '') ?>"></form><?php endif ?>
+      <a href="/" class="visit"><?= $visit ?></a></header>
     <main>
 <?php }
 function panel_end(): void { echo '</main></div></div></body></html>'; }

@@ -41,10 +41,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $first = $list ? (string)strtok($list[0]['name'], ' ') : '';
 $titles = ['home' => 'আসসালামু আলাইকুম' . ($first !== '' ? ", $first" : ''), 'receipt' => 'রসিদ'];
-panel_top($titles[$p] ?? $menu[$p][0], $menu, $p === 'receipt' ? 'orders' : $p, '/logout.php', 'buyer');
+panel_top($titles[$p] ?? $menu[$p][0], $menu, $p === 'receipt' ? 'orders' : $p, '/logout.php', 'buyer', $list[0]['name'] ?? '');
 if (!empty($_SESSION['flash'])) { [$ok, $m] = $_SESSION['flash']; unset($_SESSION['flash']); echo '<p class="' . ($ok ? 'ok' : 'err') . '" role="status">' . e($m) . '</p>'; }
 $paid = array_values(array_filter($list, fn($o) => $o['status'] === 'paid'));
 $wa = e(setting('whatsapp'));
+$orderCard = fn(array $o) => '<div class="card ordercard"><div><b>অর্ডার ' . e($o['order_no']) . ' · ৳' . e($o['amount']) . '</b><p class="muted">' . e(date('d/m/Y', strtotime($o['created_at']))) . ' · ' . e($o['gateway']) . ' · TrxID ' . e($o['trx_id']) . '</p><span class="tag ' . e($o['status']) . '">' . ($o['status'] === 'paid' ? 'পেমেন্ট সম্পন্ন' : 'টাকা ফেরত দেওয়া হয়েছে') . '</span></div><a class="sm" href="?p=receipt&id=' . e($o['id']) . '">রসিদ দেখুন / প্রিন্ট</a></div>';
+$waBtn = '<a class="btn green" href="https://wa.me/88' . $wa . '" target="_blank" rel="noreferrer">WhatsApp-এ সাহায্য নিন</a>';
 
 if (!$list) echo '<div class="card">কোনো অর্ডার পাওয়া যায়নি।</div>';
 elseif ($p === 'home' || $p === 'download') {
@@ -56,9 +58,10 @@ elseif ($p === 'home' || $p === 'download') {
         echo '<div class="how">';
         foreach ([['ডাউনলোড করুন', 'অ্যান্ড্রয়েড ফোনে ফাইলটি নামান।'], ['ইনস্টল করুন', 'ফাইল খুলে অনুমতি দিন।'], ['কি বসান', 'অ্যাপ খুলে কি পেস্ট করুন।']] as $i => [$t, $d]) echo '<div class="card"><span>' . ($i + 1) . '</span><p><b>' . $t . '</b><br>' . $d . '</p></div>';
         echo '</div>';
+        if ($p === 'home') echo $orderCard($o) . $waBtn;
     }
 } elseif ($p === 'orders') {
-    foreach ($list as $o) echo '<div class="card"><b>অর্ডার ' . e($o['order_no']) . ' · ৳' . e($o['amount']) . '</b><p class="muted">' . e(date('d/m/Y', strtotime($o['created_at']))) . ' · ' . e($o['gateway']) . ' · TrxID ' . e($o['trx_id']) . '</p><p><span class="tag ' . e($o['status']) . '">' . ($o['status'] === 'paid' ? 'পেমেন্ট সম্পন্ন' : 'টাকা ফেরত দেওয়া হয়েছে') . '</span></p><a class="sm" href="?p=receipt&id=' . e($o['id']) . '">রসিদ দেখুন</a></div>';
+    foreach ($list as $o) echo $orderCard($o);
 } elseif ($p === 'receipt') {
     $o = $mine((int)($_GET['id'] ?? 0));
     if (!$o) echo '<div class="card">রসিদ পাওয়া যায়নি।</div>';
@@ -70,7 +73,7 @@ elseif ($p === 'home' || $p === 'download') {
 } elseif ($p === 'help') {
     echo '<div class="card">';
     foreach (['অ্যাপ ইনস্টল হচ্ছে না' => 'ফোন জানতে চাইলে সেটিংস থেকে এই উৎস থেকে ইনস্টল করার অনুমতি দিন।', 'নতুন ফোনে হিসাব আনব কীভাবে' => 'অ্যাপ ইনস্টল করে একই Gmail দিয়ে সাইন ইন করুন।', 'আপডেট কীভাবে পাব' => 'নতুন ভার্সন এলে অ্যাপের ভেতরেই জানাবে।'] as $k => $v) echo '<details><summary>' . $k . '</summary><p>' . $v . '</p></details>';
-    echo '<a class="btn green" href="https://wa.me/88' . $wa . '" target="_blank" rel="noreferrer">WhatsApp-এ সাহায্য নিন</a></div>';
+    echo $waBtn . '</div>';
 } elseif ($p === 'refund') {
     echo '<div class="card"><h3>৭ দিনের মানি-ব্যাক গ্যারান্টি</h3><p>' . e(setting('guarantee_text')) . '</p></div>';
     foreach ($list as $o) {
