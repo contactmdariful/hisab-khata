@@ -5,7 +5,10 @@ function admin_top(string $title, bool $nav = true): void {
     $p = $_GET['p'] ?? 'home';
     $flash = '';
     if (!empty($_SESSION['flash'])) { [$ok, $m] = $_SESSION['flash']; unset($_SESSION['flash']); $flash = '<p class="' . ($ok ? 'ok' : 'err') . '" role="status">' . e($m) . '</p>'; }
-    if (!$nav) { page_top($title); echo $flash; return; }
+    if (!$nav) {
+        echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' . e($title) . ' | Hisab Khata</title><link rel="icon" href="/assets/img/logo.png"><link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/admin.css"></head><body class="plain"><main class="wrap"><div class="narrow"><h1>' . e($title) . '</h1></div>' . $flash;
+        return;
+    }
     $open = (int)row("SELECT COUNT(*) n FROM orders WHERE status IN ('pending','failed','cancelled')")['n'];
     $ref = (int)row("SELECT COUNT(*) n FROM refund_requests WHERE status = 'open'")['n'];
     panel_top($title, [
@@ -15,7 +18,7 @@ function admin_top(string $title, bool $nav = true): void {
     ], $p, '?p=logout', 'admin');
     echo $flash;
 }
-function admin_end(): void { if (empty($_SESSION['admin'])) page_end(); else panel_end(); }
+function admin_end(): void { if (empty($_SESSION['admin'])) echo '</main></body></html>'; else panel_end(); }
 function done(string $p, string $msg, bool $ok = true): void { $_SESSION['flash'] = [$ok, $msg]; go('?p=' . $p); }
 /** One form row. Secret fields are never sent back to the browser. */
 function field(string $k, string $label, string $type = 'text', string $hint = '', array $options = []): void {
