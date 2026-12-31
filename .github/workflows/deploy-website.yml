@@ -1,0 +1,48 @@
+name: Deploy website
+on:
+  push:
+    branches: [main]
+    paths: ['website/**', '.github/workflows/deploy-website.yml', '.github/deploy/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: deploy-website
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KEY_PASSPHRASE: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          DB_DATABASE: ${{ secrets.DB_DATABASE }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          set -eu
+          fail() { echo "::error title=deploy::$1"; exit 1; }
+          umask 077
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > "$RUNNER_TEMP/key"
+          printf '#!/bin/sh\nprintf "%%s\\n" "$SSH_KEY_PASSPHRASE"\n' > "$RUNNER_TEMP/askpass"
+          chmod 700 "$RUNNER_TEMP/askpass"
+          eval "$(ssh-agent -s)" >/dev/null
+          SSH_ASKPASS="$RUNNER_TEMP/askpass" SSH_ASKPASS_REQUIRE=force ssh-add "$RUNNER_TEMP/key" </dev/null >/dev/null 2>&1 || fail "SSH key বা passphrase পড়া যায়নি"
+          run() { ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=20 -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" "$@"; }
+          run true || fail "সার্ভারে SSH সংযোগ হয়নি"
+          dir=$(run 'bash -s' < .github/deploy/remote.sh) || fail "সাইটের ফোল্ডার পাওয়া যায়নি বা PHP অনুপযুক্ত"
+          q=$(printf '%q' "$dir")
+          tar czf - -C website --exclude=./storage/config.php --exclude=./.gitignore --exclude=./DEPLOY.md . | run "tar xzf - --no-overwrite-dir -C $q" || fail "ফাইল তোলা যায়নি"
+          run "cd $q && if [ -s \$HOME/.hk-php-handler ] && ! grep -q cPanel-generated .htaccess; then cat \$HOME/.hk-php-handler >> .htaccess; fi; rm -f \$HOME/.hk-php-handler; touch .hisabkhata; chmod 644 .htaccess .user.ini"
+          run 'cat > $HOME/.hk-setup.php' < .github/deploy/setup.php
+          out=$(printf '%s\n%s\n%s\n' "$DB_DATABASE" "$DB_USERNAME" "$DB_PASSWORD" | run "php \$HOME/.hk-setup.php $q; s=\$?; rm -f \$HOME/.hk-setup.php; exit \$s") || fail "ডাটাবেস সেটআপ হয়নি: $out"
+          echo "::notice title=deploy::ফাইল উঠেছে, $out"
+      - name: Check the live site
+        run: |
+          for p in / /install.php /storage/config.php /inc/boot.php /assets/app.css; do
+            code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "https://hisabkhata.site$p" || true)
+            echo "::notice title=live $p::$code"
+          done
