@@ -11,6 +11,24 @@ function page_top(string $title, string $head = '', bool $noindex = true): void 
 <header class="top"><a href="/" class="brand"><img src="/assets/img/logo.png" alt="হিসাব খাতার লোগো"><span>হিসাব <b>খাতা</b></span></a></header>
 <main class="box">
 <?php }
+/** চালু থাকা গেটওয়ের লোগো। $mode 'radio' = অর্ডার ফর্মে বাছাই, 'button' = পেমেন্ট পেজে সরাসরি বোতাম */
+function gateway_cards(array $gws, string $mode, string $selected = ''): string {
+    if (!$gws) return '';
+    $info = ['bkash' => ['অফিসিয়াল বিকাশ পেমেন্ট', 'বিকাশ অ্যাকাউন্ট থেকে'], 'paystation' => ['অফিসিয়াল PayStation পেমেন্ট', 'বিকাশ, নগদ, রকেট, কার্ড']];
+    if (!isset($gws[$selected])) $selected = array_key_first($gws);
+    $out = '<div class="pays' . (count($gws) === 1 ? ' one' : '') . '">';
+    foreach ($gws as $k => $label) {
+        [$title, $note] = $info[$k] ?? [$label, ''];
+        $face = '<span><img src="/assets/img/pay-' . e($k) . '.png" alt="' . e($title) . '"><small>' . e($note) . '</small></span>';
+        $out .= $mode === 'radio'
+            ? '<label class="pay"><input type="radio" name="gateway" value="' . e($k) . '"' . ($k === $selected ? ' checked' : '') . '>' . $face . '</label>'
+            : '<button class="pay go" name="gateway" value="' . e($k) . '">' . $face . '</button>';
+    }
+    return $out . '</div>';
+}
+function secure_note(): string {
+    return '<p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5zM12 14v3"/></svg><span><b>সিকিউর পেমেন্ট</b> · পেমেন্ট হয় গেটওয়ের নিজস্ব পেজে, আপনার PIN বা OTP আমরা দেখি না।</span></p>';
+}
 function page_end(): void { ?>
 </main><footer class="foot">সাহায্য: WhatsApp <a href="https://wa.me/88<?= e(setting('whatsapp')) ?>"><?= e(setting('whatsapp')) ?></a> ·
 <a href="/page.php?p=privacy">প্রাইভেসি</a> · <a href="/page.php?p=terms">শর্তাবলি</a> · <a href="/page.php?p=refund">রিফান্ড</a></footer></body></html>

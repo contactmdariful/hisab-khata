@@ -4,7 +4,7 @@ $o = order_by_token((string)($_GET['o'] ?? ''));
 if (!$o) go('/#checkout');
 if ($o['status'] === 'paid') go('/thankyou.php?o=' . $o['token']);
 $gws = gateways_enabled();
-$error = '';
+$error = empty($_GET['err']) ? '' : 'পেমেন্ট শুরু করা যায়নি। একটু পরে আবার চেষ্টা করুন, অথবা WhatsApp-এ জানান।';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     $g = (string)($_POST['gateway'] ?? '');
@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $error = 'পেমেন্ট শুরু করা যায়নি। একটু পরে আবার চেষ্টা করুন, অথবা WhatsApp-এ জানান।';
 }
-page_top('পেমেন্ট', tracking_head(null, $o)); ?>
+page_top('পেমেন্ট', '<link rel="stylesheet" href="/assets/pay.css">' . tracking_head(null, $o + ['lead_done' => !empty($_SESSION['lead'][$o['token']])])); ?>
 <div class="card">
   <h1>পেমেন্ট করুন</h1>
   <p>অর্ডার <?= e($o['order_no']) ?></p>
@@ -24,8 +24,8 @@ page_top('পেমেন্ট', tracking_head(null, $o)); ?>
   <?php if ($error): ?><p class="err"><?= e($error) ?></p><?php endif ?>
   <?php if (!$gws): ?><p class="err">অনলাইন পেমেন্ট এখন বন্ধ আছে। অর্ডার করতে WhatsApp-এ <?= e(setting('whatsapp')) ?> নম্বরে জানান।</p><?php endif ?>
   <form method="post"><?= csrf_field() ?>
-    <?php foreach ($gws as $k => $label): ?><button class="btn <?= $k === 'bkash' ? 'pink' : '' ?>" name="gateway" value="<?= e($k) ?>"><?= e($label) ?> দিয়ে পেমেন্ট করুন</button><?php endforeach ?>
+    <?php if ($gws): ?><p>যে মাধ্যমে পেমেন্ট করবেন সেটিতে চাপ দিন</p><?= gateway_cards($gws, 'button') ?><?php endif ?>
   </form>
-  <p class="muted">পেমেন্ট হবে গেটওয়ের নিজস্ব নিরাপদ পেজে। আপনার PIN বা OTP আমরা দেখি না।</p>
+  <?= secure_note() ?>
 </div>
 <?php page_end();

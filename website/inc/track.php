@@ -140,16 +140,18 @@ function tracking_head(?array $purchase = null, ?array $order = null, bool $land
     if ($px === '' && $ga === '' && $ads === '' && $cl === '') return '';
     $cfg = ['v' => $value, 'o' => $o['token'] ?? '', 'ga' => $ga, 'names' => EVENT_NAMES];
     // hk(name): pixel, gtag, clarity এবং সার্ভারে একই event_id দিয়ে পাঠায়
-    $js = 'var HK=' . $j($cfg) . ";function hk(n,extra){var id=n+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),g=HK.names[n],p=(n=='PageView'||n=='Contact')?{}:{value:HK.v,currency:'BDT',content_ids:['hisab-khata'],content_type:'product',content_name:'Hisab Khata'};"
+    $js = 'var HK=' . $j($cfg) . ";function hk(n,extra,eid,local){var id=eid||n+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),g=HK.names[n],p=(n=='PageView'||n=='Contact')?{}:{value:HK.v,currency:'BDT',content_ids:['hisab-khata'],content_type:'product',content_name:'Hisab Khata'};"
         . "window.fbq&&fbq(n=='AppDownload'?'trackCustom':'track',n,p,{eventID:id});"
         . "if(window.gtag&&HK.ga&&n!='PageView'){var d={send_to:HK.ga};if(n!='Contact'){d.value=HK.v;d.currency='BDT';d.items=[{item_id:'hisab-khata',item_name:'Hisab Khata',price:HK.v,quantity:1}]}for(var k in extra||{})d[k]=extra[k];gtag('event',g,d)}"
         . "window.clarity&&clarity('event',g);"
-        . "if(n!='AppDownload'&&navigator.sendBeacon){navigator.sendBeacon('/event.php',new URLSearchParams({e:n,id:id,o:HK.o,u:location.pathname}))}}"
+        . "if(!local&&n!='AppDownload'&&navigator.sendBeacon){navigator.sendBeacon('/event.php',new URLSearchParams({e:n,id:id,o:HK.o,u:location.pathname}))}}"
         . "document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';"
         . "if(h.indexOf('wa.me')>-1)hk('Contact');else if(h.indexOf('download.php')>-1)hk('AppDownload');"
         . ($landing ? "else if(h=='#checkout'&&!HK.cart){HK.cart=1;hk('AddToCart')}" : '') . '},true);';
     // এক পেজের চেকআউট: ফর্মে প্রথমবার হাত দিলেই InitiateCheckout
-    if ($landing) $js .= "var ic=function(ev){if(!HK.ic&&ev.target.closest&&ev.target.closest('#checkout form')){HK.ic=1;hk('InitiateCheckout')}};document.addEventListener('focusin',ic);document.addEventListener('submit',ic,true);";
+    if ($landing) $js .= "var ic=function(ev){if(!HK.ic&&ev.target.closest&&ev.target.closest('#checkout form')){HK.ic=1;hk('InitiateCheckout')}};document.addEventListener('focusin',ic);document.addEventListener('submit',ic,true);"
+        // ফর্ম জমা: Lead ও AddPaymentInfo ব্রাউজার থেকে; একই আইডিতে সার্ভার কপি যায় checkout.php থেকে
+        . "document.addEventListener('submit',function(ev){var f=ev.target;if(!f.eid_lead||!f.querySelector('[name=gateway]:checked'))return;var r=function(n){return n+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)},l=r('Lead'),p=r('AddPaymentInfo');f.eid_lead.value=l;f.eid_pay.value=p;hk('Lead',null,l,1);hk('AddPaymentInfo',null,p,1)},true);";
     if ($purchase) {
         // Purchase: server side is sent by mark_paid with the same id (order number)
         $no = preg_replace('/[^A-Z0-9\-]/', '', $purchase['order_no']);
@@ -160,7 +162,10 @@ function tracking_head(?array $purchase = null, ?array $order = null, bool $land
     } else {
         $js .= "hk('PageView');";
         if ($landing) $js .= "hk('ViewContent');";
-        if ($order) $js .= "try{if(!sessionStorage['lead'+HK.o]){sessionStorage['lead'+HK.o]=1;hk('Lead')}}catch(e){hk('Lead')}document.addEventListener('submit',function(){hk('AddPaymentInfo')},true);";
+        if ($order) {
+            if (empty($order['lead_done'])) $js .= "try{if(!sessionStorage['lead'+HK.o]){sessionStorage['lead'+HK.o]=1;hk('Lead')}}catch(e){hk('Lead')}";
+            $js .= "document.addEventListener('submit',function(){hk('AddPaymentInfo')},true);";
+        }
     }
     return $out . "<script>$js</script>";
 }

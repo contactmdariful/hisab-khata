@@ -1,0 +1,14 @@
+.pays{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.pay{position:relative;display:block;margin:0;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:#2a0f17}
+.pay input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0}
+.pay>span{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:92px;padding:10px;border:2px solid #e3d3d7;border-radius:14px;background:#fff;text-align:center}
+.pay img{display:block;max-width:100%;max-height:38px;width:auto}
+.pay small{display:block;font-size:12px;line-height:1.35;color:#6f5a60}
+.pay input:checked+span{border-color:#157a4e;box-shadow:0 0 0 2px #157a4e inset}
+.pay input:checked+span:after{content:"✓";position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:50%;background:#157a4e;color:#fff;font-size:13px;line-height:22px}
+.pay input:focus-visible+span,.pay.go:focus-visible>span{outline:3px solid #f9bb3a}
+.pay.go:hover>span{border-color:#8a1030}
+.secure{display:flex;gap:8px;align-items:center;justify-content:center;margin:0;font-size:13px;line-height:1.5;color:#6f5a60}
+.secure b{color:#157a4e;white-space:nowrap}
+.secure svg{flex:none;width:22px;height:22px;fill:none;stroke:#157a4e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+form+.secure{margin-top:14px}
