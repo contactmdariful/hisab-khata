@@ -786,7 +786,7 @@ function locked(){close();closeSheet();noAsk();changing=false;mode='';
  askCode('code','<span id="trialend">ফ্রি ট্রায়াল শেষ হয়েছে</span>','অ্যাপটি লাইফটাইম ব্যবহার করতে হোয়াটসঅ্যাপে যোগাযোগ করে অ্যাক্টিভেশন নিন। আপনার হিসাব মুছে যায়নি, অ্যাক্টিভ করলেই আবার পাবেন।')}
 function guard(){if(S.act||!S.trial)return;S.trial.seen=trialNow();save(true);if(!trialLeft()&&!$('trialend'))locked()}
 /* অ্যাক্টিভেশন: কোডটি অ্যাপে লেখা থাকে না, শুধু তার হ্যাশ থাকে */
-const APP_VERSION='1.10.0';let update=null;
+const APP_VERSION='1.10.1';let update=null;
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);return false};
 /* নতুন আপডেট এলে পপআপ; লক বা হিসাব লেখার স্ক্রিন খোলা থাকলে পরে দেখায় */
 let popped='';
@@ -795,7 +795,7 @@ function offerUpdate(){const open=id=>getComputedStyle($(id)).display!=='none';
  $('ask').innerHTML=`<div><h3>নতুন আপডেট এসেছে</h3><p>সংস্করণ ${esc(update.version)}<br>${esc(update.notes||'')}</p><button class="btn" data-act="doupdate">আপডেট করুন</button><button class="btn alt" data-act="exitno">পরে</button></div>`;$('ask').style.display='grid';return true}
 async function lookUpdate(manual){if(!window.Native||!Native.checkUpdate){if(manual)toast('আপডেট শুধু Android অ্যাপে হয়');return}
  try{const u=await Native.checkUpdate();update=newer(u.version,APP_VERSION)?u:null;if(tab==='home'&&$('gate').style.display!=='block')render(true);if(manual){popped='';if(!update)toast('আপনার অ্যাপ হালনাগাদ আছে');else{close();offerUpdate()}}else offerUpdate()}catch(e){if(manual)toast('আপডেট দেখা গেল না। ইন্টারনেট চালু আছে কিনা দেখুন')}}
-const SUPPORT_WA='8801976362960';
+const SUPPORT_WA='8801976392960';
 const CODE_HASH='e04ec3900a124f11d566cb9211b0a87177acf6df13563527ca54e3a0cf74e9b8';
 const askCode=(act,title,note)=>gate(`<h3>${title}</h3>${note?`<p>${note}</p>`:''}<input id="code" placeholder="অ্যাক্টিভেশন কোড লিখুন" aria-label="অ্যাক্টিভেশন কোড" autocomplete="off" autocapitalize="characters"><button class="btn" data-act="${act}">${act==='code'?'অ্যাক্টিভ করুন':'এগিয়ে যান'}</button><p style="margin-top:18px">কোড নেই?</p><button class="btn alt" data-act="wa">হোয়াটসঅ্যাপে যোগাযোগ করে অ্যাক্টিভেশন কোডটি নিন</button>`);
 async function okCode(){const v=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(v),'PBKDF2',false,['deriveBits']),d=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('hisab-khata-v1'),iterations:600000},k,256);return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')===CODE_HASH}

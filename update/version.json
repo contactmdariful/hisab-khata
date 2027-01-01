@@ -1,6 +1,6 @@
 {
-  "version": "1.10.0",
-  "notes": "গোল সেটআপ, আজ কত খরচ, টাকা ফেরতের রিসিপ্ট, রিপোর্ট কার্ড",
-  "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.10.0.zip",
-  "checksum": "730795f9ca2dff6bfe2495e9c64d311472a91fac1c4f1e2211ae9eb7fe34b9db"
+  "version": "1.10.1",
+  "notes": "WhatsApp নম্বর ঠিক করা হয়েছে",
+  "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.10.1.zip",
+  "checksum": "09223e18e0bde6cb2ba203e3c8148e1ba899cd8468f2430864eb3bf9d1f3e18c"
 }
