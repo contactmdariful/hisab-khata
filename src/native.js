@@ -80,8 +80,13 @@ async function versions() {
     const f = await find(name);
     if (f) out.push({ label, time: f.modifiedTime, data: await read(f) });
   }
+  const s = await find('hisab-sync.json');
+  if (s) out.push({ label: 'ফোন-কম্পিউটার মিলের কপি', time: s.modifiedTime, data: (await read(s))?.data });
   return out;
 }
+
+// Drive-এর অ্যাপ ফোল্ডারে কী কী আছে (সমস্যা খোঁজার জন্য)
+const listFiles = async () => (await (await api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&pageSize=100&orderBy=modifiedTime desc&fields=files(name,size,modifiedTime)')).json()).files || [];
 
 const putFile = async (name, data) => write(name, data, await find(name));
 const stat = async (name) => (await find(name)) || null;
@@ -125,7 +130,7 @@ async function setNight(on) {
 if (Capacitor.isNativePlatform()) {
   CapacitorUpdater.notifyAppReady();
   window.Native = {
-    signIn, silentToken, checkUpdate, applyUpdate, shareFile, setNight, hasFinger, checkFinger, upload, download, versions, putFile, getFile, stat,
+    signIn, silentToken, checkUpdate, applyUpdate, shareFile, setNight, hasFinger, checkFinger, upload, download, versions, listFiles, putFile, getFile, stat,
     exit: () => App.exitApp(),
     onBack: (fn) => App.addListener('backButton', fn),
   };
@@ -179,6 +184,6 @@ if (!Capacitor.isNativePlatform() && /^https?:$/.test(location.protocol)) {
   loadGoogle();
   window.Native = {
     web: true, signIn: webSignIn, silentToken: async () => webToken(), signOut: () => { token = ''; localStorage.removeItem(KEEP); },
-    hasFinger: async () => false, upload, download, versions, putFile, getFile, stat,
+    hasFinger: async () => false, upload, download, versions, listFiles, putFile, getFile, stat,
   };
 }
