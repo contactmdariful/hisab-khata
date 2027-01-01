@@ -44,7 +44,6 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 @supports (animation-timeline:view()){.reveal{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}
 .run{animation:run 34s linear infinite}.rev{animation:back 38s linear infinite}
 .pulse{animation:pulse 2.2s infinite}
-.dock{display:none}
 .hero{background:radial-gradient(900px 600px at 82% 30%,#b3264a 0%,transparent 60%),radial-gradient(700px 500px at 0% 100%,#7a3a08 0%,transparent 60%),linear-gradient(135deg,#2b030e,#56091f)}
 .dots{position:absolute;inset:0;background-image:radial-gradient(#ffffff1c 1.5px,transparent 1.5px);background-size:26px 26px;pointer-events:none}
 .soft{background:radial-gradient(600px 400px at 100% 0%,#f9bb3a2e,transparent 70%),radial-gradient(600px 400px at 0% 100%,#b3264a1c,transparent 70%),#fbf6f4}
@@ -57,7 +56,7 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 .stage{position:relative;width:520px;height:620px;flex:none}
 @media (max-width:1100px) and (min-width:761px){.stage{transform:scale(.88);margin:-30px -30px}}
 @media (max-width:560px){.stage{transform:scale(.66);margin:-105px -90px}}
-@media (max-width:760px){.dock{display:flex}.nl{display:none!important}.chip{display:none}}
+@media (max-width:760px){.nl{display:none!important}.chip{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 <style>.feat{text-align:left;padding:16px 20px;border-radius:18px;border:2px solid #f0e0e3;background:#fff;color:#2a0f17;font:inherit;cursor:pointer}.feat[aria-pressed=true]{border-color:#8a1030;background:#f9e7eb}</style>
@@ -93,7 +92,6 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
 #guarantee>div{gap:14px!important;padding-top:32px!important;padding-bottom:32px!important}
 #guarantee>div>div:first-child{zoom:.64;margin:0 auto}
 #checkout ul{display:inline-block!important;text-align:left;margin-top:8px!important}
-.dock{transition:transform .25s}.dock.away{transform:translateY(110%)}
 .pains{grid-template-columns:1fr 1fr!important;gap:10px!important;text-align:center!important}
 .pains>div{padding:14px 12px!important;border-radius:16px!important;font-size:14px;line-height:1.55}
 .pains h3{font-size:18px!important;line-height:1.35}
@@ -289,17 +287,12 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
   <p style="margin: 6px 0 0; font-size: 15px">Hatmee IT Academy · <a href="/page.php?p=privacy" style="color: #e9d5da">প্রাইভেসি নীতি</a> · <a href="/page.php?p=terms" style="color: #e9d5da">শর্তাবলি</a> · <a href="/page.php?p=refund" style="color: #e9d5da">রিফান্ড নীতি</a></p>
 </footer>
 
-<div class="dock" style="position: sticky; bottom: 0; z-index: 5; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 16px; background: #fff; border-top: 1px solid #f0e0e3">
-  <span class="h" style="font-size: 26px; font-weight: 800; color: #8a1030"><?php if ($pr['regular']): ?><s style="font-size:.65em;color:#8c7a80;margin-right:8px">৳<?= $pr['regular'] ?></s><?php endif ?>৳<?= $pr['price'] ?></span>
-  <a href="#checkout" style="padding: 12px 26px; border-radius: 12px; background: #8a1030; color: #fff; text-decoration: none; font-weight: 600">অর্ডার করুন</a>
-</div>
 </div>
 <script>
 /* অর্ডার বোতাম সরাসরি ফর্মে নিয়ে যায় (ট্র্যাকিং #checkout লিংক আগের মতোই ধরে) */
 (function(){var f=document.getElementById('order');if(!f)return;
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="#checkout"]');if(!a)return;e.preventDefault();history.replaceState(null,'','#checkout');f.scrollIntoView()});
 if(location.hash=='#checkout')addEventListener('load',function(){f.scrollIntoView()});})();
-(function(){var d=document.querySelector('.dock');function t(){var f=document.getElementById('order').getBoundingClientRect();d.classList.toggle('away',scrollY<420||(f.top<innerHeight*.6&&f.bottom>innerHeight*.4))}addEventListener('scroll',t,{passive:true});t()})();
 document.querySelectorAll('.feat').forEach(function(b){b.addEventListener('click',function(){
   document.querySelectorAll('.feat').forEach(function(x){x.setAttribute('aria-pressed','false')});
   b.setAttribute('aria-pressed','true');document.getElementById('shot').src=b.dataset.shot;});});
