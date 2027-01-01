@@ -65,7 +65,7 @@ function panel_top(string $title, array $menu, string $active, string $logout, s
     <nav><?php foreach ($menu as $k => [$label, $group, $badge]) {
         if ($group !== '') echo '<p>' . e($group) . '</p>';
         echo '<a href="?p=' . e($k) . '"' . ($k === $active ? ' class="on" aria-current="page"' : '') . '><span>' . e($label) . '</span>' . ($badge !== '' ? '<em>' . e($badge) . '</em>' : '') . '</a>';
-    } ?></nav>
+    } ?><a href="/app/" target="_blank" rel="noopener"><span><?= $admin ? 'Computer app' : 'কম্পিউটারে চালান' ?></span></a></nav>
     <?php if ($who !== ''): ?><p class="who"><?= e($who) ?></p><?php endif ?>
     <form method="post" action="<?= e($logout) ?>"><?= csrf_field() ?><button class="out"><?= $out ?></button></form>
   </aside>

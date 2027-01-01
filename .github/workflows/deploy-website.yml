@@ -2,7 +2,7 @@ name: Deploy website
 on:
   push:
     branches: [main]
-    paths: ['website/**', '.github/workflows/deploy-website.yml', '.github/deploy/**']
+    paths: ['website/**', 'www/**', 'web/**', 'scripts/build-web.py', '.github/workflows/deploy-website.yml', '.github/deploy/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,6 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Build the computer app into website/app
+        run: |
+          python3 -c 'import PIL' 2>/dev/null || pip install --quiet --break-system-packages pillow
+          python3 scripts/build-web.py
+          cp -r dist/web/app website/app
       - name: Upload over SSH
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -42,7 +47,7 @@ jobs:
           echo "::notice title=deploy::ফাইল উঠেছে, $out"
       - name: Check the live site
         run: |
-          for p in / /install.php /storage/config.php /inc/boot.php /assets/app.css; do
+          for p in / /app/ /app/native.bundle.js /install.php /storage/config.php /inc/boot.php /assets/app.css; do
             code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "https://hisabkhata.site$p" || true)
             echo "::notice title=live $p::$code"
           done

@@ -53,7 +53,7 @@ elseif ($p === 'home' || $p === 'download') {
     if (!$paid) echo '<div class="card">আপনার কোনো সক্রিয় অর্ডার নেই।</div>';
     else {
         $o = $paid[0];
-        echo '<div class="card hero-card"><div><b>আপনার অ্যাপ প্রস্তুত</b><h2>হিসাব খাতা · লাইফটাইম</h2><span>অ্যান্ড্রয়েড অ্যাপ</span></div><a class="btn" href="/download.php?o=' . e($o['token']) . '">অ্যাপ ডাউনলোড করুন</a></div>';
+        echo '<div class="card hero-card"><div><b>আপনার অ্যাপ প্রস্তুত</b><h2>হিসাব খাতা · লাইফটাইম</h2><span>অ্যান্ড্রয়েড অ্যাপ</span></div><a class="btn" href="/download.php?o=' . e($o['token']) . '">অ্যাপ ডাউনলোড করুন</a> <a class="btn" href="/app/" target="_blank" rel="noopener">কম্পিউটারে চালান</a></div>';
         echo '<div class="card"><p class="muted">অ্যাক্টিভেশন কি</p><p class="key" id="key">' . e(setting('app_key_code') ?: 'WhatsApp-এ যোগাযোগ করুন') . '</p><button type="button" class="btn line copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById(\'key\').textContent).then(()=>this.textContent=\'কপি হয়েছে ✓\')">কি কপি করুন</button></div>';
         echo '<div class="how">';
         foreach ([['ডাউনলোড করুন', 'অ্যান্ড্রয়েড ফোনে ফাইলটি নামান।'], ['ইনস্টল করুন', 'ফাইল খুলে অনুমতি দিন।'], ['কি বসান', 'অ্যাপ খুলে কি পেস্ট করুন।']] as $i => [$t, $d]) echo '<div class="card"><span>' . ($i + 1) . '</span><p><b>' . $t . '</b><br>' . $d . '</p></div>';
