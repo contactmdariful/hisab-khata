@@ -2,7 +2,7 @@ name: Deploy website
 on:
   push:
     branches: [main]
-    paths: ['website/**', 'www/**', 'web/**', 'scripts/build-web.py', '.github/workflows/deploy-website.yml', '.github/deploy/**']
+    paths: ['website/**', 'www/**', 'web/**', 'src/**', 'package-lock.json', 'scripts/build-web.py', '.github/workflows/deploy-website.yml', '.github/deploy/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,7 @@ jobs:
       - name: Build the computer app into website/app
         run: |
           python3 -c 'import PIL' 2>/dev/null || pip install --quiet --break-system-packages pillow
+          npm ci --silent && npm run build --silent
           python3 scripts/build-web.py
           cp -r dist/web/app website/app
       - name: Upload over SSH
