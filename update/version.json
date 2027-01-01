@@ -1,6 +1,6 @@
 {
- "version": "1.9.0",
- "notes": "Drive-এর সাথে সিঙ্ক উন্নত করা হয়েছে",
- "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.9.0.zip",
- "checksum": "f5d053b03a63a29a32e0b2929820e2dc640328d48c8d5fc7264dd07f33d9fe49"
+  "version": "1.10.0",
+  "notes": "গোল সেটআপ, আজ কত খরচ, টাকা ফেরতের রিসিপ্ট, রিপোর্ট কার্ড",
+  "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.10.0.zip",
+  "checksum": "730795f9ca2dff6bfe2495e9c64d311472a91fac1c4f1e2211ae9eb7fe34b9db"
 }
