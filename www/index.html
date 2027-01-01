@@ -397,18 +397,26 @@ const stamps=v=>Object.fromEntries(Object.entries(v&&typeof v==='object'?v:{}).f
 async function remote(){const r=await Native.getFile(SYNC_FILE);if(r&&r.data&&Array.isArray(r.data.tx))return {data:clean(r.data),st:stamps(r.st)};const d=await Native.download();return d&&d.tx?{data:clean(d),st:{},old:true}:null}
 function mergeIn(r){stamp();const before=stable(prints(S)),m=merge(S,S.st,r.data,r.st);inflate(m.out);S.st=m.st;return stable(prints(S))!==before}
 const unlike=r=>!r||r.old||stable(prints(S))!==stable(prints(r.data))||stable(S.st)!==stable(r.st);
-let syncing=false,again=false,needSign=false;
+let syncing=false,again=false,needSign=false,syncFail=false;
+/* হোমে ব্যাকআপের অবস্থা সবসময় দেখা যায় */
+function backupBar(){if(!window.Native)return '';const bar=(attr,text,go)=>`<button class="trialbar" ${attr}><span>⚠️ ${text}</span><b>${go} ›</b></button>`;
+ if(!S.gmail)return S.tx.length?bar('data-act="connect"','হিসাব শুধু এই যন্ত্রে আছে','ব্যাকআপ চালু করুন'):'';
+ if(S.hold)return bar('data-open="settings"','ব্যাকআপ বন্ধ আছে','চালু করুন');
+ if(needSign)return bar('data-x="relogin"','ব্যাকআপ আটকে আছে','সাইন ইন করুন');
+ const dirty=(S.changed||0)>(S.saved||0);
+ if(dirty&&(syncFail||Date.now()-S.changed>120000))return bar('data-x="syncNow"','নতুন হিসাব Drive-এ যায়নি','আবার চেষ্টা');
+ return `<p class="mute" style="text-align:center;margin:6px 0;font-size:13px">${dirty?'Drive-এ ব্যাকআপ হচ্ছে…':'✓ Drive-এ ব্যাকআপ আছে · '+bn(S.backup||'')}</p>`}
 function refresh(){const shown=id=>getComputedStyle($(id)).display!=='none';if(!shown('gate')&&!shown('page')&&!shown('sheet'))render(true)}
 /* ফল: true মানে Drive-এর সাথে মিলে গেছে */
 async function cloudSync(force){if(!window.Native||!S.gmail||S.hold||!allowed())return false;if(syncing){again=true;return false}syncing=true;let ok=false;
- try{if(!await Native.silentToken()){if(Native.web&&!needSign){needSign=true;refresh()}return false}
+ try{if(!await Native.silentToken(S.gmail)){if((Native.web||navigator.onLine!==false)&&!needSign){needSign=true;refresh()}return false}
   const f=await Native.stat(SYNC_FILE),dirty=(S.changed||0)>(S.saved||0);
-  if(f&&!force&&!dirty&&f.modifiedTime===S.seenFile)return true;
+  if(f&&!force&&!dirty&&f.modifiedTime===S.seenFile){if(needSign||syncFail){needSign=syncFail=false;refresh()}return true}
   const r=await remote();if(S.hold)return false;
   const news=r?mergeIn(r):false,at=S.changed||0;stamp();let seen=f&&f.modifiedTime;
   if(unlike(r)||force){const data=JSON.parse(JSON.stringify(payload())),st={...S.st};await Native.upload(data,{});seen=(await Native.putFile(SYNC_FILE,{app:'hisab-khata',v:2,data,st}))?.modifiedTime;sendPhotos().catch(()=>{})}
-  S.seenFile=seen;S.saved=at;S.backup=new Date().toLocaleString('bn-BD-u-nu-latn');needSign=false;save(true);ok=true;if(news)refresh()
- }catch(e){if(Native.web&&/সাইন ইন/.test(e.message)){Native.signOut();needSign=true;refresh()}if(force)throw e}
+  S.seenFile=seen;S.saved=at;syncFail=false;S.backup=new Date().toLocaleString('bn-BD-u-nu-latn');needSign=false;save(true);ok=true;if(news)refresh();else if($('bk'))$('bk').innerHTML=backupBar()
+ }catch(e){if(/সাইন ইন/.test(e.message)){if(Native.web)Native.signOut();needSign=true}else if(navigator.onLine!==false)syncFail=true;refresh();if(force)throw e}
  finally{syncing=false;if(again){again=false;setTimeout(cloudSync,500)}}
  return ok}
 /* বিরতির পরে "এখন ব্যাকআপ" চাপলে এই ডিভাইসের হিসাবই চূড়ান্ত হয় */
@@ -418,10 +426,10 @@ let bt;const save=(quiet)=>{sync();stamp();if(!quiet)S.changed=Date.now();try{lo
 const LOCAL=['planAsked','planSkip','st','seenFile','videos','hold','rec','recSeen','introSeen','size','picSent','hide','night','nightAsked','finger','fingerAsked','pin','act','trial','ok','gmail','backup','changed','saved'];
 const payload=()=>{const d={...S};LOCAL.forEach(k=>delete d[k]);return d};
 async function backup(ask){if(!window.Native)return toast('ব্যাকআপ শুধু অ্যাপে হয়');
- try{if(!await Native.silentToken())await Native.signIn(S.gmail);if(S.hold)await takeOver();if(syncing)return toast('একটু পরে আবার চাপুন');await cloudSync(true);if(ask){toast('Drive-এর সাথে মিলে গেছে ✓');settings()}}catch(e){if(ask)toast('ব্যাকআপ হয়নি: '+e.message)}}
+ try{if(!await Native.silentToken(S.gmail))await Native.signIn(S.gmail);if(S.hold)await takeOver();if(syncing)return toast('একটু পরে আবার চাপুন');await cloudSync(true);if(ask){toast('Drive-এর সাথে মিলে গেছে ✓');settings()}}catch(e){if(ask)toast('ব্যাকআপ হয়নি: '+e.message)}}
 function apply(d){const keep={};LOCAL.forEach(k=>keep[k]=S[k]);S=Object.assign(fresh(),d,keep);save(true)}
 async function connect(known){if(!window.Native)return toast('Gmail সাইন ইন শুধু অ্যাপে হয়');
- try{const email=known&&await Native.silentToken()?known:await Native.signIn(known),r=await remote(),d=r&&r.data;S.gmail=email;save(true);
+ try{const email=known&&await Native.silentToken(S.gmail)?known:await Native.signIn(known),r=await remote(),d=r&&r.data;S.gmail=email;save(true);
   if(d&&d.tx){found_=r;return gate(`<h3>আগের হিসাব পাওয়া গেছে</h3><p>${esc(email)}<br>${bn(d.tx.length)}টি লেনদেন আছে।</p><button class="btn" data-act="restore">ফিরিয়ে আনুন</button><button class="link" data-act="skiprestore">নতুন করে শুরু করব</button>`)}
   toast('Gmail যুক্ত হয়েছে');save();after()}catch(e){toast('সাইন ইন হয়নি: '+e.message)}}
 let found_=null;
@@ -485,7 +493,7 @@ const views={
   return `<div class="bar0 hhead"><button class="ava" data-open="settings" aria-label="প্রোফাইল ও সেটিংস">${face()}</button><h1><small>আসসালামু আলাইকুম</small>${esc(S.name||'বন্ধু')}</h1><button class="hbtn" data-open="alerts" aria-label="নোটিফিকেশন">${svg('<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>')}${n?`<i>${n}</i>`:''}</button><button class="hbtn" data-open="settings" aria-label="সেটিংস">${svg('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button></div>
   ${update?`<div class="upd"><span>নতুন আপডেট ${esc(update.version)}<small>${esc(update.notes||'')}</small></span><button data-act="doupdate">আপডেট করুন</button></div>`:''}
   <div class="wallet"><div class="wtop"><span>মোট টাকা আছে</span><button data-act="hide">${hide?'দেখান':'লুকান'}</button></div><b class="big">${money(ACC.reduce((s,a)=>s+bal(a),0))}</b><div class="wal">${ACC.map(a=>`<span>${esc(a)}<b>${money(bal(a))}</b></span>`).join('')}</div></div>
-  ${needSign?'<button class="trialbar" data-x="relogin"><span>ফোনের সাথে মিলিয়ে নিতে সাইন ইন করুন</span><b>সাইন ইন ›</b></button>':''}
+  <div id="bk">${backupBar()}</div>
   ${!S.act&&S.trial?`<button class="trialbar" data-act="buyfull"><span>ফ্রি ট্রায়াল: আর <b>${trialLeft()} দিন</b> বাকি</span><b>লাইফটাইম নিন ›</b></button>`:''}
   ${planCard()}
   <div class="io2"><button class="e-in" data-new="income">+ টাকা পেলাম</button><button class="e-out" data-new="expense">− খরচ করলাম</button></div>
@@ -786,7 +794,7 @@ function locked(){close();closeSheet();noAsk();changing=false;mode='';
  askCode('code','<span id="trialend">ফ্রি ট্রায়াল শেষ হয়েছে</span>','অ্যাপটি লাইফটাইম ব্যবহার করতে হোয়াটসঅ্যাপে যোগাযোগ করে অ্যাক্টিভেশন নিন। আপনার হিসাব মুছে যায়নি, অ্যাক্টিভ করলেই আবার পাবেন।')}
 function guard(){if(S.act||!S.trial)return;S.trial.seen=trialNow();save(true);if(!trialLeft()&&!$('trialend'))locked()}
 /* অ্যাক্টিভেশন: কোডটি অ্যাপে লেখা থাকে না, শুধু তার হ্যাশ থাকে */
-const APP_VERSION='1.10.1';let update=null;
+const APP_VERSION='1.11.0';let update=null;
 const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);return false};
 /* নতুন আপডেট এলে পপআপ; লক বা হিসাব লেখার স্ক্রিন খোলা থাকলে পরে দেখায় */
 let popped='';
@@ -833,12 +841,12 @@ const shrink=file=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{con
 async function sendPhotos(){if(!window.Native||!Native.putFile||!S.gmail)return;const sent=S.picSent||(S.picSent={});
  for(const t of S.tx.filter(t=>t.pic&&!sent[t.id])){const v=await photoGet(t.id);if(v){await Native.putFile('photo-'+t.id+'.json',{v});sent[t.id]=1;save(true)}}}
 async function showPhoto(id){let v=await photoGet(id);
- if(!v&&window.Native&&Native.getFile&&S.gmail)try{if(await Native.silentToken()){const d=await Native.getFile('photo-'+id+'.json');if(d&&isImg(d.v)){v=d.v;await photoPut(id,v)}}}catch(e){}
+ if(!v&&window.Native&&Native.getFile&&S.gmail)try{if(await Native.silentToken(S.gmail)){const d=await Native.getFile('photo-'+id+'.json');if(d&&isImg(d.v)){v=d.v;await photoPut(id,v)}}}catch(e){}
  const el=$('rcpt');if(el&&el.dataset.id==id)el.innerHTML=isImg(v)?`<img src="${v}" alt="রসিদ">`:'<p class="mute">ছবিটি এই ফোনে পাওয়া যায়নি।</p>'}
 
 /* ব্যাকআপ: আগের কপি থেকে ফিরিয়ে আনা ও ফাইলে রাখা */
 let versions=[],pending=null;
-async function restorePage(){try{if(!await Native.silentToken())await Native.signIn();toast('Drive দেখা হচ্ছে…');
+async function restorePage(){try{if(!await Native.silentToken(S.gmail))await Native.signIn();toast('Drive দেখা হচ্ছে…');
   versions=Native.versions?await Native.versions():[{label:'সর্বশেষ ব্যাকআপ',data:await Native.download()}];versions=versions.filter(v=>v.data&&Array.isArray(v.data.tx));
   const files=Native.listFiles?await Native.listFiles():[],info=`<h2>Drive-এ যা আছে</h2><p class="mute">${esc(S.gmail||'')}</p><div class="ncard">${files.map(f=>`<div class="drow"><span>${esc(f.name)}</span><b>${(f.size/1024).toFixed(1)} KB · ${new Date(f.modifiedTime).toLocaleString('bn-BD-u-nu-latn',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</b></div>`).join('')||'<div class="drow"><span>এই Gmail-এ অ্যাপের কোনো ফাইল নেই</span></div>'}</div>`;
   if(!versions.length)return page('ফিরিয়ে আনুন','<p class="mute">ফিরিয়ে আনার মতো কোনো হিসাব পাওয়া যায়নি।</p>'+info);
@@ -953,11 +961,12 @@ const X={
  planSkip:()=>{S.planSkip=true;save(true);render(true)},
  card:cardPage,
  cardShare:()=>window.open('https://wa.me/?text='+encodeURIComponent(`${monthName(month)}-এ আমার হিসাবের স্কোর ${cardData(month).score}/100 (হিসাব খাতা অ্যাপ)`),'_blank','noopener'),
- useVersion:(v,b)=>{if(sure(b)){restoreData(versions[v].data);close();render();toast('ফিরিয়ে আনা হয়েছে ✓')}},
+ useVersion:(v,b)=>{const n=versions[v].data.tx.length;if(n<S.tx.length&&!b.dataset.sure){b.dataset.sure=1;b.innerHTML=`<span class="out">সাবধান! এই কপিতে ${n}টি, আপনার এখন ${S.tx.length}টি লেনদেন। হিসাব মুছে যাবে। তবুও চাইলে আবার চাপুন</span>`;return}if(sure(b)){restoreData(versions[v].data);close();render();toast('ফিরিয়ে আনা হয়েছে ✓')}},
  useFile:()=>{const j=pending;noAsk();if(!j)return;restoreData(j.data);Object.entries(j.photos||{}).forEach(([k,v])=>{if(isImg(v))photoPut(safeNum(k),v)});close();render();toast('ফিরিয়ে আনা হয়েছে ✓')},
  fileSave:saveFileBackup,
- relogin:()=>Native.signIn(S.gmail).then(()=>{needSign=false;render(true);cloudSync()},e=>toast(e.message)),
- signOut:async(v,b)=>{if(!sure(b))return;if((S.changed||0)>(S.saved||0)){try{if(!await Native.silentToken())await Native.signIn(S.gmail);if(!await cloudSync(true))throw 0}catch(e){return toast('নতুন হিসাব Drive-এ যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন')}}Native.signOut();photoClear();localStorage.removeItem('khata1');location.reload()},
+ relogin:()=>Native.signIn(S.gmail).then(m=>{if(m&&m!==S.gmail)return toast(S.gmail+' দিয়ে সাইন ইন করুন');needSign=false;render(true);cloudSync(true).then(ok=>ok&&toast('ব্যাকআপ হয়েছে ✓'),e=>toast(e.message))},e=>toast(e.message)),
+ syncNow:()=>{toast('ব্যাকআপ হচ্ছে…');cloudSync(true).then(ok=>{render(true);if(ok)toast('ব্যাকআপ হয়েছে ✓')},e=>toast('হলো না: '+e.message))},
+ signOut:async(v,b)=>{if(!sure(b))return;if((S.changed||0)>(S.saved||0)){try{if(!await Native.silentToken(S.gmail))await Native.signIn(S.gmail);if(!await cloudSync(true))throw 0}catch(e){return toast('নতুন হিসাব Drive-এ যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন')}}Native.signOut();photoClear();localStorage.removeItem('khata1');location.reload()},
  recSeen:()=>{S.recSeen=true;save(true);noAsk()},
  recShow:()=>recPopup(),
  recGmail:()=>Native.signIn().then(m=>m===S.gmail?pad('set'):toast('যে Gmail যুক্ত ছিল সেটি দিয়ে সাইন ইন করুন'),()=>toast('সাইন ইন হয়নি')),
@@ -1089,7 +1098,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='cph'){(S.phone
 document.addEventListener('change',e=>{const f=e.target.id==='photo'&&e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),m=Math.min(im.width,im.height);c.width=c.height=160;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);me().photo=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(im.src);save();render(true);profile()};im.onerror=()=>toast('ছবিটি খোলা গেল না');im.src=URL.createObjectURL(f)});
 document.addEventListener('change',e=>{if(e.target.type==='date'&&$('fx')){read();entry()}});
 document.addEventListener('click',e=>{if(e.target.type==='date')try{e.target.showPicker()}catch(x){}});
-let hidden=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidden=Date.now();return}popped='';guard();if(!allowed())return;cloudSync();if(hidden)lookUpdate();if(S.pin&&hidden&&Date.now()-hidden>60000){close();noAsk();changing=false;pad('unlock');tryFinger()}});
+let hidden=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidden=Date.now();if((S.changed||0)>(S.saved||0)){clearTimeout(bt);cloudSync()}return}popped='';guard();if(!allowed())return;cloudSync();if(hidden)lookUpdate();if(S.pin&&hidden&&Date.now()-hidden>60000){close();noAsk();changing=false;pad('unlock');tryFinger()}});
 setInterval(guard,60000);setInterval(()=>{if(!document.hidden)cloudSync()},30000);window.addEventListener('online',()=>cloudSync());
 /* কম্পিউটারের কীবোর্ড */
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName),gateOn=$('gate').style.display==='block',k=bn(e.key),digit=/^\d$/.test(k);

@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { NativeBiometric } from '@capgo/capacitor-native-biometric';
@@ -19,19 +19,45 @@ async function signIn() {
   const { result } = await SocialLogin.login({ provider: 'google', options: { scopes: SCOPES } });
   token = result.accessToken?.token || '';
   if (!token) throw new Error('Drive অনুমতি পাওয়া যায়নি');
-  return result.profile?.email || '';
+  account = result.profile?.email || '';
+  return account;
 }
 
-async function silentToken() {
+const DriveAuth = registerPlugin('DriveAuth');
+let account = '', lastRefresh = 0;
+
+// টোকেনের মেয়াদ শেষ হলে নিজে থেকে নতুন টোকেন আনা
+async function silentToken(email) {
+  if (email) account = email;
   if (token) return token;
-  await init();
-  try { token = (await SocialLogin.getAuthorizationCode({ provider: 'google' })).accessToken || ''; } catch (e) { token = ''; }
+  // নতুন APK: কোনো স্ক্রিন ছাড়াই
+  if (Capacitor.isPluginAvailable('DriveAuth')) {
+    try { token = (await DriveAuth.token({ email: account })).accessToken || ''; } catch (e) { token = ''; }
+    if (token) return token;
+  }
+  // পুরনো APK: আগে refresh, নইলে প্লাগইন মেয়াদোত্তীর্ণ সাইন ইন মুছে দেয়
+  if (navigator.onLine === false || Date.now() - lastRefresh < 600000) return '';
+  lastRefresh = Date.now();
+  try {
+    await init();
+    await SocialLogin.refresh({ provider: 'google', options: { scopes: SCOPES } });
+    token = (await SocialLogin.getAuthorizationCode({ provider: 'google' })).accessToken || '';
+  } catch (e) { token = ''; }
   return token;
 }
 
-async function api(url, opt = {}) {
+async function api(url, opt = {}, retried) {
   const r = await fetch(url, { ...opt, headers: { ...opt.headers, Authorization: 'Bearer ' + token } });
-  if (r.status === 401) { token = ''; throw new Error('আবার Gmail সাইন ইন করতে হবে'); }
+  if (r.status === 401 || (r.status === 403 && /insufficient|scope/i.test(await r.clone().text()))) {
+    const old = token;
+    token = '';
+    if (!retried && Capacitor.isNativePlatform()) {
+      lastRefresh = 0;
+      if (await silentToken() && token !== old) return api(url, opt, true);
+      token = '';
+    }
+    throw new Error('আবার Gmail সাইন ইন করতে হবে');
+  }
   if (!r.ok) throw new Error('Google Drive ত্রুটি ' + r.status);
   return r;
 }
