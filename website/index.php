@@ -5,15 +5,6 @@ $form = $_SESSION['form'] ?? [];
 unset($_SESSION['form']);
 $gws = gateways_enabled();
 $hasCoupons = (bool)row('SELECT code FROM coupons WHERE active = 1 LIMIT 1');
-$features = [
-  ['দ্রুত হিসাব লেখা', 'টাকার অংক লিখুন, খাত বেছে নিন, সেভ।', 'receipt.jpg'],
-  ['ধার-দেনার খাতা', 'কার কাছে পাবেন, কাকে দেবেন, এক নজরে।', 'debt.jpg'],
-  ['ভদ্রভাবে তাগাদা', 'তৈরি মেসেজ SMS বা WhatsApp-এ পাঠান।', 'person.jpg'],
-  ['রিপোর্ট ও চার্ট', 'কোন খাতে বেশি যাচ্ছে, সাথে সাথে দেখুন।', 'rsum.jpg'],
-  ['বাজার লিস্ট', 'লিস্ট বানান, দাম লিখুন, খরচে তুলে দিন।', 'bz1.jpg'],
-  ['সঞ্চয়ের লক্ষ্য', 'ল্যাপটপ বা ভ্রমণ, কতটা জমল দেখুন।', 'goals.jpg'],
-  ['আজ কত খরচ করবেন', 'মাসের গোল দিন, অ্যাপ দিনের সীমা বলে দেবে।', 'goal.jpg'],
-  ['টাকার রিসিপ্ট', 'টাকা ফেরত পেলে রিসিপ্ট পাঠান।', 'rcpt.jpg']];
 ?><!doctype html>
 <html lang="bn">
 <head>
@@ -61,7 +52,6 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 @media (max-width:760px){.nl{display:none!important}.chip{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
-<style>.feat{text-align:left;padding:16px 20px;border-radius:18px;border:2px solid #f0e0e3;background:#fff;color:#2a0f17;font:inherit;cursor:pointer}.feat[aria-pressed=true]{border-color:#8a1030;background:#f9e7eb}</style>
 <style>
 .life{margin:0 0 14px;font-size:28px;font-weight:800;line-height:1.35;color:#fff}.life span{color:#f9bb3a;white-space:nowrap}
 .life.band{margin:36px auto 0;max-width:max-content;padding:12px 28px;border-radius:18px;background:#3d0514;text-align:center}
@@ -74,8 +64,6 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 .badges{margin:24px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .badges li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ffffff17;border:1px solid #ffffff2b;font-size:15px;line-height:1.4;font-weight:500;color:#fff;text-align:left}
 .badges svg{flex:none;width:34px;height:34px;padding:7px;box-sizing:border-box;border-radius:10px;background:#f9bb3a;fill:none;stroke:#3d0514;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.shotframe{box-sizing:border-box;width:290px;padding:10px;border-radius:44px;background:#14060a;box-shadow:0 30px 60px #8a103040}
-.shotframe img{display:block;width:100%;aspect-ratio:270/554;object-fit:cover;object-position:top;border-radius:36px}
 @media (max-width:760px){
 .herotext{padding:24px 16px 4px!important;text-align:center}
 .herocopy{max-width:none!important;margin:0 auto}
@@ -102,16 +90,6 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
 .person img{grid-row:span 2;border-radius:14px!important}
 .person h3{margin:0!important;font-size:21px!important;align-self:end}
 .person p{font-size:14px;line-height:1.55;align-self:start}
-.demo{gap:18px!important;justify-content:center}
-.featlist{flex:1 1 100%!important;display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
-.feat{padding:9px 6px!important;text-align:center!important;border-radius:14px!important}
-.feat span:first-child{font-size:16px!important}
-.feat span+span{display:none!important}
-.demo>div:last-child{flex:1 1 100%!important}
-.shotframe{width:240px;border-radius:36px;padding:8px}
-.shotframe img{border-radius:29px}
-.extras{grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:22px!important}
-.extras>div{padding:12px!important;font-size:14px;line-height:1.5}
 .tag{font-size:15px}
 }
 </style>
@@ -181,44 +159,7 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
   </div>
 </section>
 
-<section id="features" style="background: #fff">
-  <div style="max-width: 1120px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 20px">
-    <h2 class="h" style="margin: 0 0 8px; text-align: center; font-size: clamp(30px, 4vw, 44px); line-height: 1.25">নিজে চেপে দেখুন, অ্যাপটি কী করে</h2>
-    <p style="margin: 0 0 36px; text-align: center; color: #6f5a60">একটি বিষয়ে চাপ দিন, ফোনের স্ক্রিন বদলে যাবে।</p>
-    <div class="demo" style="display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
-      <div class="featlist" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
-        <?php foreach ($features as $i => $f): ?><button type="button" class="feat" data-shot="/assets/img/<?= $f[2] ?>" aria-pressed="<?= $i ? 'false' : 'true' ?>"><span class="h" style="display: block; font-size: 22px; font-weight: 700"><?= $f[0] ?></span><span style="display: block; color: #6f5a60; font-size: 16px"><?= $f[1] ?></span></button><?php endforeach ?>
-      </div>
-      <div style="flex: 1 1 300px; display: flex; justify-content: center">
-        <div class="shotframe">
-          <img id="shot" src="/assets/img/receipt.jpg" alt="অ্যাপের স্ক্রিন">
-        </div>
-      </div>
-    </div>
-    <div class="extras" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 32px">
-      <div class="lift" style="padding: 20px; border-radius: 18px; background: #f9e7eb"><strong>বিল ও কিস্তির রিমাইন্ডার</strong><br>তারিখ এলে মনে করিয়ে দেয়।</div>
-      <div class="lift" style="padding: 20px; border-radius: 18px; background: #f9e7eb"><strong>যাকাতের হিসাব</strong><br>সম্পদ লিখলেই হিসাব বের হয়।</div>
-      <div class="lift" style="padding: 20px; border-radius: 18px; background: #f9e7eb"><strong>রসিদের ছবি</strong><br>খরচের সাথে ছবি রাখুন।</div>
-      <div class="lift" style="padding: 20px; border-radius: 18px; background: #f9e7eb"><strong>PIN ও ফিঙ্গারপ্রিন্ট</strong><br>অ্যাপ লক করে রাখুন।</div>
-      <div class="lift" style="padding: 20px; border-radius: 18px; background: #f9e7eb"><strong>PDF ও Excel</strong><br>রিপোর্ট নামান বা পাঠান।</div>
-      <div class="lift" style="padding: 20px; border-radius: 18px; background: #f9e7eb"><strong>ইন্টারনেট ছাড়াই চলে</strong><br>হিসাব লিখতে নেট লাগে না।</div>
-    </div>
-    <p class="life band h">একবার কিনুন, <span>লাইফটাইম ব্যবহার করুন</span></p>
-    <p style="text-align: center; margin: 18px 0 0"><a class="btn" href="#checkout" style="display: inline-block; padding: 14px 30px; border-radius: 14px; background: #8a1030; color: #fff; text-decoration: none; font-weight: 600">অ্যাপটি ব্যবহার শুরু করুন</a></p>
-  </div>
-</section>
-
-<section style="background: #3d0514; color: #fff">
-  <div style="max-width: 1120px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 20px; text-align: center">
-    <h2 class="h" style="margin: 0 0 12px; font-size: clamp(30px, 4vw, 44px); line-height: 1.25">আপনার হিসাব <span style="color: #f9bb3a">আপনারই</span></h2>
-    <p style="margin: 0 auto 40px; max-width: 640px; color: #f7dde3">আমাদের কোনো সার্ভারে আপনার হিসাব যায় না। হিসাব থাকে আপনার ফোনে, আর ব্যাকআপ আপনার নিজের Gmail-এর Google Drive-এ।</p>
-    <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; text-align: left">
-      <li class="reveal" style="padding: 24px; border-radius: 20px; background: #ffffff14"><span class="h" style="font-size: 34px; color: #f9bb3a">1</span><br><strong>ফোনে হিসাব লিখুন</strong><br>সাথে সাথে ফোনে সেভ হয়।</li>
-      <li class="reveal" style="padding: 24px; border-radius: 20px; background: #ffffff14"><span class="h" style="font-size: 34px; color: #f9bb3a">2</span><br><strong>নিজের Gmail দিন</strong><br>Drive-এ ব্যাকআপ হতে থাকে।</li>
-      <li class="reveal" style="padding: 24px; border-radius: 20px; background: #ffffff14"><span class="h" style="font-size: 34px; color: #f9bb3a">3</span><br><strong>ফোন বদলালেও চিন্তা নেই</strong><br>একই Gmail দিলে হিসাব ফিরে আসে।</li>
-    </ol>
-  </div>
-</section>
+<?php require __DIR__ . '/inc/features.php'; ?>
 
 <section style="max-width: 1120px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 20px">
   <h2 class="h" style="margin: 0 0 28px; text-align: center; font-size: clamp(30px, 4vw, 44px); line-height: 1.25">কেন হিসাব খাতা?</h2>
@@ -295,9 +236,6 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
 (function(){var f=document.getElementById('order');if(!f)return;
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="#checkout"]');if(!a)return;e.preventDefault();history.replaceState(null,'','#checkout');f.scrollIntoView()});
 if(location.hash=='#checkout')addEventListener('load',function(){f.scrollIntoView()});})();
-document.querySelectorAll('.feat').forEach(function(b){b.addEventListener('click',function(){
-  document.querySelectorAll('.feat').forEach(function(x){x.setAttribute('aria-pressed','false')});
-  b.setAttribute('aria-pressed','true');document.getElementById('shot').src=b.dataset.shot;});});
 </script>
 </body>
 </html>
