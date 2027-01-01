@@ -21,7 +21,7 @@ $features = [
 <meta name="description" content="আয়, খরচ, ধার-দেনা আর বাজারের হিসাব এক অ্যাপে। একবার কিনুন, লাইফটাইম ব্যবহার করুন। কোনো বিজ্ঞাপন নেই।">
 <meta property="og:title" content="হিসাব খাতা"><meta property="og:description" content="একবার কিনুন, লাইফটাইম ব্যবহার করুন।"><meta property="og:image" content="<?= e(base_url()) ?>/assets/img/hero.jpg">
 <link rel="icon" href="/assets/img/logo.png">
-<link rel="stylesheet" href="/assets/pay.css">
+<link rel="stylesheet" href="/assets/pay.css?v=3">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600&display=swap">
 <style>
 body{margin:0}
@@ -253,7 +253,7 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
       <?php if ($pr['title']): ?><p style="display: inline-block; margin: 0 0 6px; padding: 4px 14px; border-radius: 99px; background: #f9bb3a; color: #3d0514; font-weight: 600"><?= e($pr['title']) ?><?= $pr['ends'] ? ' · ' . date('d/m/Y', strtotime($pr['ends'])) . ' পর্যন্ত' : '' ?></p><?php endif ?>
       <p class="h" style="margin: 0 0 20px; font-size: 72px; font-weight: 800; color: #f9bb3a; line-height: 1.2"><?php if ($pr['regular']): ?><s style="font-size: 34px; color: #f7dde3; margin-right: 12px">৳<?= $pr['regular'] ?></s><?php endif ?>৳<?= $pr['price'] ?></p>
       <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
-        <li>✓ অ্যান্ড্রয়েড অ্যাপ ডাউনলোড</li><li>✓ লাইফটাইম অ্যাক্টিভেশন কি, ইমেইলেও পাবেন</li><li>✓ অ্যাপের ভেতরেই ফ্রি আপডেট</li><li>✓ বিজ্ঞাপন নেই</li><li>✓ WhatsApp সাপোর্ট</li><li>✓ ৭ দিনের মানি-ব্যাক গ্যারান্টি</li>
+        <li>✓ অ্যান্ড্রয়েড অ্যাপ ডাউনলোড (আইফোনে চলে না)</li><li>✓ লাইফটাইম অ্যাক্টিভেশন কি, ইমেইলেও পাবেন</li><li>✓ অ্যাপের ভেতরেই ফ্রি আপডেট</li><li>✓ বিজ্ঞাপন নেই</li><li>✓ WhatsApp সাপোর্ট</li><li>✓ ৭ দিনের মানি-ব্যাক গ্যারান্টি</li>
       </ul>
     </div>
     <form method="post" action="/checkout.php" data-clarity-mask="true" style="flex: 1 1 380px; min-width: 0; background: #fff; color: #2a0f17; border-radius: 26px; padding: 30px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 30px 60px #0004"><?= csrf_field() ?><?php if (!empty($form['error'])): ?><p role="alert" style="margin: 0; padding: 12px; border-radius: 12px; background: #fde8e8; color: #9b1c1c"><?= e($form['error']) ?></p><?php endif ?>
@@ -262,13 +262,12 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
       <label for="em">ইমেইল<input id="em" name="email" value="<?= e($form['email'] ?? '') ?>" type="email" required autocomplete="email" style="box-sizing: border-box; display: block; width: 100%; height: 50px; margin-top: 4px; padding: 0 14px; border: 1px solid #c9b3b9; border-radius: 12px; font: inherit"></label>
       <label for="ph">হোয়াটসঅ্যাপ নম্বর<input id="ph" name="phone" value="<?= e($form['phone'] ?? '') ?>" type="tel" required pattern="01[0-9]{9}" placeholder="01XXXXXXXXX" autocomplete="tel" style="box-sizing: border-box; display: block; width: 100%; height: 50px; margin-top: 4px; padding: 0 14px; border: 1px solid #c9b3b9; border-radius: 12px; font: inherit"></label>
       <p style="margin: 0; font-size: 14px; color: #6f5a60">যে নম্বরে WhatsApp আছে সেটি দিন। এই নম্বর বা ইমেইল দিয়েই পরে লগইন করবেন।</p>
-      <?php if ($gws): ?><div role="radiogroup" aria-label="পেমেন্ট মাধ্যম"><p style="margin: 0 0 8px">কোন মাধ্যমে পেমেন্ট করবেন?</p><?= gateway_cards($gws, 'radio', (string)($form['gateway'] ?? '')) ?></div><?php endif ?>
+      <?php if ($gws): ?><div role="radiogroup" aria-label="পেমেন্ট মাধ্যম"><?= gateway_cards($gws, 'radio', (string)($form['gateway'] ?? '')) ?></div><?php endif ?>
       <input type="hidden" name="eid_lead"><input type="hidden" name="eid_pay">
       <?php if ($hasCoupons): ?><details<?= empty($form['coupon']) ? '' : ' open' ?>><summary style="cursor: pointer">কুপন কোড আছে?</summary><input name="coupon" aria-label="কুপন কোড" value="<?= e($form['coupon'] ?? '') ?>" style="box-sizing: border-box; width: 100%; height: 48px; margin-top: 8px; padding: 0 14px; border: 1px solid #c9b3b9; border-radius: 12px; font: inherit; text-transform: uppercase"></details><?php endif ?>
       <div style="display: flex; justify-content: space-between; border-top: 1px dashed #c9b3b9; padding-top: 12px; font-weight: 600"><span>মোট</span><span>৳<?= $pr['price'] ?></span></div>
       <button type="submit" class="btn" style="height: 56px; border: 0; border-radius: 14px; background: #157a4e; color: #fff; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer">পেমেন্ট করে ডাউনলোড করুন</button>
       <?= secure_note() ?>
-      <p style="margin: 0; font-size: 14px; color: #6f5a60">শুধু অ্যান্ড্রয়েড ফোনে চলে। আইফোনে চলে না।</p>
     </form>
   </div>
 </section>

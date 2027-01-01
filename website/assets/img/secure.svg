@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 44" width="156" height="44">
+<path d="M20 3l15 5.500v11c0 10-6.400 17.800-15 21.500C11.400 37.300 5 29.500 5 19.500v-11z" fill="#157a4e"/>
+<path d="M13 21.500l5 5 9.500-10" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="bold">
+<text x="45" y="23" font-size="22" fill="#157a4e" textLength="104" lengthAdjust="spacingAndGlyphs">SECURE</text>
+<text x="45" y="38" font-size="13" fill="#3a3a3f" textLength="104" lengthAdjust="spacing">PAYMENT</text>
+</g></svg>

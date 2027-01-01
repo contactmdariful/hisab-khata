@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $error = 'পেমেন্ট শুরু করা যায়নি। একটু পরে আবার চেষ্টা করুন, অথবা WhatsApp-এ জানান।';
 }
-page_top('পেমেন্ট', '<link rel="stylesheet" href="/assets/pay.css">' . tracking_head(null, $o + ['lead_done' => !empty($_SESSION['lead'][$o['token']])])); ?>
+page_top('পেমেন্ট', '<link rel="stylesheet" href="/assets/pay.css?v=3">' . tracking_head(null, $o + ['lead_done' => !empty($_SESSION['lead'][$o['token']])])); ?>
 <div class="card">
   <h1>পেমেন্ট করুন</h1>
   <p>অর্ডার <?= e($o['order_no']) ?></p>
@@ -24,7 +24,7 @@ page_top('পেমেন্ট', '<link rel="stylesheet" href="/assets/pay.css"
   <?php if ($error): ?><p class="err"><?= e($error) ?></p><?php endif ?>
   <?php if (!$gws): ?><p class="err">অনলাইন পেমেন্ট এখন বন্ধ আছে। অর্ডার করতে WhatsApp-এ <?= e(setting('whatsapp')) ?> নম্বরে জানান।</p><?php endif ?>
   <form method="post"><?= csrf_field() ?>
-    <?php if ($gws): ?><p>যে মাধ্যমে পেমেন্ট করবেন সেটিতে চাপ দিন</p><?= gateway_cards($gws, 'button') ?><?php endif ?>
+    <?php if ($gws): ?><?= gateway_cards($gws, 'button') ?><?php endif ?>
   </form>
   <?= secure_note() ?>
 </div>
