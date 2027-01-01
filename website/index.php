@@ -21,7 +21,7 @@ $features = [
 <meta name="description" content="আয়, খরচ, ধার-দেনা আর বাজারের হিসাব এক অ্যাপে। একবার কিনুন, লাইফটাইম ব্যবহার করুন। কোনো বিজ্ঞাপন নেই।">
 <meta property="og:title" content="হিসাব খাতা"><meta property="og:description" content="একবার কিনুন, লাইফটাইম ব্যবহার করুন।"><meta property="og:image" content="<?= e(base_url()) ?>/assets/img/hero.jpg">
 <link rel="icon" href="/assets/img/logo.png">
-<link rel="stylesheet" href="/assets/pay.css?v=3">
+<link rel="stylesheet" href="/assets/pay.css?v=4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600&display=swap">
 <style>
 body{margin:0}
@@ -89,6 +89,7 @@ a{color:#8a1030}a:hover{color:#5c0a20}
 ol li.reveal{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;text-align:left!important;padding:10px 16px!important;font-size:14px;line-height:1.5}
 ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>strong{font-size:16px}
 #guarantee,#checkout>div>div:first-child{text-align:center}
+#order{padding:22px 18px!important}
 #guarantee>div{gap:14px!important;padding-top:32px!important;padding-bottom:32px!important}
 #guarantee>div>div:first-child{zoom:.64;margin:0 auto}
 #checkout ul{display:inline-block!important;text-align:left;margin-top:8px!important}
@@ -256,7 +257,7 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
         <li>✓ অ্যান্ড্রয়েড অ্যাপ ডাউনলোড (আইফোনে চলে না)</li><li>✓ লাইফটাইম অ্যাক্টিভেশন কি, ইমেইলেও পাবেন</li><li>✓ অ্যাপের ভেতরেই ফ্রি আপডেট</li><li>✓ বিজ্ঞাপন নেই</li><li>✓ WhatsApp সাপোর্ট</li><li>✓ ৭ দিনের মানি-ব্যাক গ্যারান্টি</li>
       </ul>
     </div>
-    <form method="post" action="/checkout.php" data-clarity-mask="true" style="flex: 1 1 380px; min-width: 0; background: #fff; color: #2a0f17; border-radius: 26px; padding: 30px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 30px 60px #0004"><?= csrf_field() ?><?php if (!empty($form['error'])): ?><p role="alert" style="margin: 0; padding: 12px; border-radius: 12px; background: #fde8e8; color: #9b1c1c"><?= e($form['error']) ?></p><?php endif ?>
+    <form id="order" class="order" method="post" action="/checkout.php" data-clarity-mask="true" style="scroll-margin-top: 10px; flex: 1 1 380px; min-width: 0; background: #fff; color: #2a0f17; border-radius: 26px; padding: 30px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 30px 60px #0004"><?= csrf_field() ?><?php if (!empty($form['error'])): ?><p role="alert" style="margin: 0; padding: 12px; border-radius: 12px; background: #fde8e8; color: #9b1c1c"><?= e($form['error']) ?></p><?php endif ?>
       <div style="display: flex; align-items: center; gap: 12px"><img src="/assets/img/logo.png" alt="" style="width: 56px; height: 56px; border-radius: 14px"><h3 class="h" style="margin: 0; font-size: 28px">অর্ডার করুন</h3></div>
       <label for="nm">আপনার নাম<input id="nm" name="name" value="<?= e($form['name'] ?? '') ?>" required autocomplete="name" style="box-sizing: border-box; display: block; width: 100%; height: 50px; margin-top: 4px; padding: 0 14px; border: 1px solid #c9b3b9; border-radius: 12px; font: inherit"></label>
       <label for="em">ইমেইল<input id="em" name="email" value="<?= e($form['email'] ?? '') ?>" type="email" required autocomplete="email" style="box-sizing: border-box; display: block; width: 100%; height: 50px; margin-top: 4px; padding: 0 14px; border: 1px solid #c9b3b9; border-radius: 12px; font: inherit"></label>
@@ -265,7 +266,7 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
       <?php if ($gws): ?><div role="radiogroup" aria-label="পেমেন্ট মাধ্যম"><?= gateway_cards($gws, 'radio', (string)($form['gateway'] ?? '')) ?></div><?php endif ?>
       <input type="hidden" name="eid_lead"><input type="hidden" name="eid_pay">
       <?php if ($hasCoupons): ?><details<?= empty($form['coupon']) ? '' : ' open' ?>><summary style="cursor: pointer">কুপন কোড আছে?</summary><input name="coupon" aria-label="কুপন কোড" value="<?= e($form['coupon'] ?? '') ?>" style="box-sizing: border-box; width: 100%; height: 48px; margin-top: 8px; padding: 0 14px; border: 1px solid #c9b3b9; border-radius: 12px; font: inherit; text-transform: uppercase"></details><?php endif ?>
-      <div style="display: flex; justify-content: space-between; border-top: 1px dashed #c9b3b9; padding-top: 12px; font-weight: 600"><span>মোট</span><span>৳<?= $pr['price'] ?></span></div>
+      <div class="sum"><span>মোট</span><b>৳<?= $pr['price'] ?></b></div>
       <button type="submit" class="btn" style="height: 56px; border: 0; border-radius: 14px; background: #157a4e; color: #fff; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer">পেমেন্ট করে ডাউনলোড করুন</button>
       <?= secure_note() ?>
     </form>
@@ -294,7 +295,11 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
 </div>
 </div>
 <script>
-(function(){var d=document.querySelector('.dock');function t(){d.classList.toggle('away',scrollY<420)}addEventListener('scroll',t,{passive:true});t()})();
+/* অর্ডার বোতাম সরাসরি ফর্মে নিয়ে যায় (ট্র্যাকিং #checkout লিংক আগের মতোই ধরে) */
+(function(){var f=document.getElementById('order');if(!f)return;
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="#checkout"]');if(!a)return;e.preventDefault();history.replaceState(null,'','#checkout');f.scrollIntoView()});
+if(location.hash=='#checkout')addEventListener('load',function(){f.scrollIntoView()});})();
+(function(){var d=document.querySelector('.dock');function t(){var f=document.getElementById('order').getBoundingClientRect();d.classList.toggle('away',scrollY<420||(f.top<innerHeight*.6&&f.bottom>innerHeight*.4))}addEventListener('scroll',t,{passive:true});t()})();
 document.querySelectorAll('.feat').forEach(function(b){b.addEventListener('click',function(){
   document.querySelectorAll('.feat').forEach(function(x){x.setAttribute('aria-pressed','false')});
   b.setAttribute('aria-pressed','true');document.getElementById('shot').src=b.dataset.shot;});});
