@@ -1,6 +1,1 @@
-{
-  "version": "1.10.1",
-  "notes": "WhatsApp নম্বর ঠিক করা হয়েছে",
-  "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.10.1.zip",
-  "checksum": "09223e18e0bde6cb2ba203e3c8148e1ba899cd8468f2430864eb3bf9d1f3e18c"
-}
+{"version": "1.11.0", "notes": "ব্যাকআপ আটকে যাওয়ার সমস্যা ঠিক করা হয়েছে। এখন হোমে ব্যাকআপের অবস্থা দেখা যাবে।", "url": "https://raw.githubusercontent.com/contactmdariful/hisab-khata/main/update/bundle-1.11.0.zip", "checksum": "89c9139aaeb40c4dd4cb2f9e8ca2ac3e465e78329cdaf8350ae35d6bf15e968c"}
