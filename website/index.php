@@ -161,20 +161,7 @@ ol li.reveal>span{grid-row:span 3}ol li.reveal>br{display:none}ol li.reveal>stro
 
 <?php require __DIR__ . '/inc/features.php'; ?>
 
-<section style="max-width: 1120px; margin: 0 auto; padding: clamp(36px, 6vw, 64px) 20px">
-  <h2 class="h" style="margin: 0 0 28px; text-align: center; font-size: clamp(30px, 4vw, 44px); line-height: 1.25">কেন হিসাব খাতা?</h2>
-  <div style="overflow-x: auto">
-    <table style="width: 100%; border-collapse: collapse; background: #fff; border-radius: 18px; overflow: hidden; text-align: center">
-      <thead><tr style="background: #8a1030; color: #fff"><th style="padding: 16px; text-align: left">বিষয়</th><th style="padding: 16px">খাতা-কলম</th><th style="padding: 16px">হিসাব খাতা</th></tr></thead>
-      <tbody>
-        <tr style="border-bottom: 1px solid #f0e0e3"><td style="padding: 12px 10px; text-align: left">যোগ-বিয়োগ</td><td>নিজে করতে হয়</td><td style="color: #157a4e; font-weight: 600">নিজে নিজে হয়</td></tr>
-        <tr style="border-bottom: 1px solid #f0e0e3"><td style="padding: 12px 10px; text-align: left">পুরনো হিসাব খোঁজা</td><td>পাতা উল্টাতে হয়</td><td style="color: #157a4e; font-weight: 600">নাম লিখলেই পাওয়া যায়</td></tr>
-        <tr style="border-bottom: 1px solid #f0e0e3"><td style="padding: 12px 10px; text-align: left">রিপোর্ট</td><td>নেই</td><td style="color: #157a4e; font-weight: 600">চার্টসহ</td></tr>
-        <tr><td style="padding: 12px 10px; text-align: left">হারিয়ে গেলে</td><td>সব শেষ</td><td style="color: #157a4e; font-weight: 600">Drive থেকে ফেরত</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
+<?php require __DIR__ . '/inc/compare.php'; ?>
 
 <section id="guarantee" style="background: #fdf0d2">
   <div style="max-width: 980px; margin: 0 auto; padding: 72px 20px; display: flex; flex-wrap: wrap; gap: 36px; align-items: center; justify-content: center">
