@@ -153,10 +153,24 @@ async function setNight(on) {
   await LocalNotifications.schedule({ notifications: [{ id: 1, title: 'হিসাব খাতা', body: 'আজকের হিসাব লিখেছেন?', schedule: { on: { hour: 21, minute: 0 }, allowWhileIdle: true } }] });
 }
 
+// নোটিফিকেশনের অনুমতি আছে কি না জানা ও চাওয়া
+async function notifyState(ask) {
+  if (!Capacitor.isPluginAvailable('LocalNotifications')) return '';
+  const p = await (ask ? LocalNotifications.requestPermissions() : LocalNotifications.checkPermissions());
+  return p.display;
+}
+
+// বিল, কিস্তি ও ধার ফেরতের তারিখে ফোনের নোটিফিকেশন (আইডি 100 থেকে)
+async function setDues(list) {
+  const old = (await LocalNotifications.getPending()).notifications.filter((n) => n.id >= 100);
+  if (old.length) await LocalNotifications.cancel({ notifications: old.map((n) => ({ id: n.id })) });
+  if (list.length) await LocalNotifications.schedule({ notifications: list.map((n, i) => ({ id: 100 + i, title: n.title, body: n.body, schedule: { at: new Date(n.at), allowWhileIdle: true } })) });
+}
+
 if (Capacitor.isNativePlatform()) {
   CapacitorUpdater.notifyAppReady();
   window.Native = {
-    signIn, silentToken, checkUpdate, applyUpdate, shareFile, setNight, hasFinger, checkFinger, upload, download, versions, listFiles, putFile, getFile, stat,
+    signIn, silentToken, checkUpdate, applyUpdate, shareFile, setNight, notifyState, setDues, hasFinger, checkFinger, upload, download, versions, listFiles, putFile, getFile, stat,
     exit: () => App.exitApp(),
     onBack: (fn) => App.addListener('backButton', fn),
   };
